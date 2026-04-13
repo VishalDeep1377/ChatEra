@@ -1,0 +1,166 @@
+/* Markdown container */
+.markdown {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+/* Paragraphs */
+.p {
+  margin-bottom: 12px;
+}
+.p:last-child { margin-bottom: 0; }
+
+/* Headings */
+.h1, .h2, .h3, .h4 {
+  font-weight: 600;
+  margin: 20px 0 10px;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+.h1 { font-size: 1.5em; }
+.h2 { font-size: 1.3em; }
+.h3 { font-size: 1.1em; }
+.h4 { font-size: 1em; }
+
+/* Lists */
+.ul, .ol {
+  margin: 8px 0 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ul { list-style-type: disc; }
+.ol { list-style-type: decimal; }
+.li { padding-left: 4px; }
+
+/* Blockquote */
+.blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 8px 16px;
+  margin: 12px 0;
+  background: var(--accent-subtle);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* Inline code */
+.inlineCode {
+  background: var(--surface-2);
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+/* Code block wrapper */
+.codeBlock {
+  margin: 14px 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--code-border);
+  overflow: hidden;
+}
+
+/* Code block header */
+.codeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--code-header);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--code-border);
+}
+
+.language {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-transform: lowercase;
+}
+
+/* Copy button */
+.copyBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast), color var(--transition-fast);
+  font-family: var(--font-sans);
+}
+
+.copyBtn:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+/* Table */
+.tableWrapper {
+  overflow-x: auto;
+  margin: 14px 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+.th {
+  background: var(--surface-1);
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.table tr:last-child .td { border-bottom: none; }
+
+/* Link */
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:hover { color: var(--accent-hover); }
+
+/* HR */
+.hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+/* Bold / Italic */
+.strong { font-weight: 600; }
+.em { font-style: italic; }
+
+/* Streaming cursor */
+.cursor {
+  display: inline-block;
+  color: var(--accent);
+  animation: blink 1s step-end infinite;
+  font-weight: 300;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}

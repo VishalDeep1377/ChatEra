@@ -1,0 +1,182 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import styles from './SettingsModal.module.css';
+import { X, Save, RotateCcw, Sun, Moon, Monitor, Bot, LogOut, User } from 'lucide-react';
+import { signOut } from 'next-auth/react';
+
+interface SettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  initialSystemPrompt?: string;
+  onSave: (systemPrompt: string) => void;
+  user?: { name?: string | null; email?: string | null; image?: string | null };
+}
+
+const DEFAULT_PROMPT = `You are a helpful, harmless, and honest AI assistant. 
+Format your responses using Markdown where appropriate.
+Be concise but thorough. If you don't know something, say so clearly.`;
+
+type Tab = 'general' | 'instructions' | 'account';
+type Theme = 'dark' | 'light' | 'system';
+
+const SettingsModal: React.FC<SettingsModalProps> = ({
+  isOpen, onClose, initialSystemPrompt, onSave, user,
+}) => {
+  const [tab, setTab] = useState<Tab>('general');
+  const [systemPrompt, setSystemPrompt] = useState(initialSystemPrompt || DEFAULT_PROMPT);
+  const [theme, setTheme] = useState<Theme>('dark');
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSystemPrompt(initialSystemPrompt || DEFAULT_PROMPT);
+      // Read current theme from html attribute
+      const current = document.documentElement.getAttribute('data-theme') as Theme || 'dark';
+      setTheme(current);
+    }
+  }, [isOpen, initialSystemPrompt]);
+
+  const applyTheme = (t: Theme) => {
+    setTheme(t);
+    if (t === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  };
+
+  const handleSave = () => {
+    onSave(systemPrompt);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  const getInitials = (name?: string | null) => {
+    if (!name) return '?';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.modal} onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className={styles.header}>
+          <h2 className={styles.title}>Settings</h2>
+          <button className={styles.closeBtn} onClick={onClose}><X size={18} /></button>
+        </div>
+
+        <div className={styles.layout}>
+          {/* Tabs (left nav) */}
+          <nav className={styles.tabs}>
+            <button className={`${styles.tab} ${tab === 'general' ? styles.tabActive : ''}`} onClick={() => setTab('general')}>
+              <Monitor size={15} /> General
+            </button>
+            <button className={`${styles.tab} ${tab === 'instructions' ? styles.tabActive : ''}`} onClick={() => setTab('instructions')}>
+              <Bot size={15} /> Instructions
+            </button>
+            <button className={`${styles.tab} ${tab === 'account' ? styles.tabActive : ''}`} onClick={() => setTab('account')}>
+              <User size={15} /> Account
+            </button>
+          </nav>
+
+          {/* Content */}
+          <div className={styles.content}>
+            {/* ---- General ---- */}
+            {tab === 'general' && (
+              <div className={styles.section}>
+                <h3 className={styles.sectionTitle}>Appearance</h3>
+                <p className={styles.sectionDesc}>Choose how ChatEra looks on your device.</p>
+                <div className={styles.themeOptions}>
+                  {([
+                    { value: 'light', label: 'Light', icon: Sun },
+                    { value: 'dark', label: 'Dark', icon: Moon },
+                    { value: 'system', label: 'System', icon: Monitor },
+                  ] as { value: Theme; label: string; icon: any }[]).map(({ value, label, icon: Icon }) => (
+                    <button
+                      key={value}
+                      className={`${styles.themeBtn} ${theme === value ? styles.themeBtnActive : ''}`}
+                      onClick={() => applyTheme(value)}
+                    >
+                      <Icon size={18} />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ---- Instructions ---- */}
+            {tab === 'instructions' && (
+              <div className={styles.section}>
+                <h3 className={styles.sectionTitle}>Custom Instructions</h3>
+                <p className={styles.sectionDesc}>
+                  Set a system prompt to give the AI a custom persona, constraints, or domain expertise. Applies to all new conversations.
+                </p>
+                <textarea
+                  className={styles.textarea}
+                  value={systemPrompt}
+                  onChange={e => setSystemPrompt(e.target.value)}
+                  placeholder="e.g. You are a senior TypeScript engineer who writes clean, documented, production-ready code."
+                  rows={8}
+                />
+                <div className={styles.textareaFooter}>
+                  <span className={styles.charCount}>{systemPrompt.length} characters</span>
+                  <button className={styles.resetBtn} onClick={() => setSystemPrompt(DEFAULT_PROMPT)}>
+                    <RotateCcw size={13} /> Reset
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ---- Account ---- */}
+            {tab === 'account' && (
+              <div className={styles.section}>
+                <h3 className={styles.sectionTitle}>Account</h3>
+                <div className={styles.accountCard}>
+                  <div className={styles.accountAvatar}>
+                    {user?.image
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={user.image} alt="" />
+                      : <span>{getInitials(user?.name || user?.email)}</span>
+                    }
+                  </div>
+                  <div>
+                    <div className={styles.accountName}>{user?.name || 'User'}</div>
+                    <div className={styles.accountEmail}>{user?.email}</div>
+                  </div>
+                </div>
+
+                <div className={styles.dangerZone}>
+                  <h4 className={styles.dangerTitle}>Session</h4>
+                  <button
+                    className={styles.signOutBtn}
+                    onClick={() => signOut({ callbackUrl: '/login' })}
+                  >
+                    <LogOut size={15} />
+                    Sign out of ChatEra
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer (only show Save on instructions tab) */}
+        {tab === 'instructions' && (
+          <div className={styles.footer}>
+            <button className={styles.cancelBtn} onClick={onClose}>Cancel</button>
+            <button className={`${styles.saveBtn} ${saved ? styles.saved : ''}`} onClick={handleSave}>
+              <Save size={14} />
+              {saved ? 'Saved!' : 'Save changes'}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default SettingsModal;
