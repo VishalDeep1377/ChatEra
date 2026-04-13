@@ -49,7 +49,15 @@ export default function Home() {
   const [connectorsOpen, setConnectorsOpen] = useState(false);
   const [systemPrompt, setSystemPrompt] = useState('');
   const [connectorContext, setConnectorContext] = useState('');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const handleResize = () => setIsSidebarOpen(window.innerWidth > 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login');
@@ -284,6 +292,8 @@ export default function Home() {
           onOpenConnectors={() => setConnectorsOpen(true)}
           connectorActive={!!connectorContext}
           user={session.user}
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
         />
 
         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
@@ -294,6 +304,7 @@ export default function Home() {
             isLoading={isLoading}
             isStreaming={isStreaming}
             userName={session.user?.name || undefined}
+            onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
           />
         </div>
       </main>

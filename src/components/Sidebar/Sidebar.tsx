@@ -49,6 +49,8 @@ interface SidebarProps {
   onOpenConnectors: () => void;
   connectorActive?: boolean;
   user?: SidebarUser;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 /* ---- Date grouping (for non-project view) ---- */
@@ -181,6 +183,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   onNewChat, onSelectChat, onDeleteChat, onRenameChat, onMoveChat,
   onCreateProject, onRenameProject, onDeleteProject, onSelectProject,
   onOpenSettings, onOpenConnectors, connectorActive, user,
+  isOpen = true, onClose,
 }) => {
   const [search, setSearch] = useState('');
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -238,12 +241,19 @@ const Sidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <div className={styles.sidebar}>
-      {/* ChatEra Logo */}
-      <div className={styles.logoHeader}>
-        <div className={styles.logoMark}>C</div>
-        <span className={styles.logoText}>ChatEra</span>
-      </div>
+    <>
+      {isOpen && onClose && <div className={styles.sidebarOverlay} onClick={onClose} />}
+      <div className={`${styles.sidebar} ${!isOpen ? styles.sidebarClosed : ''}`}>
+        {onClose && (
+          <button className={styles.mobileCloseBtn} onClick={onClose}>
+            <X size={18} />
+          </button>
+        )}
+        {/* ChatEra Logo */}
+        <div className={styles.logoHeader}>
+          <div className={styles.logoMark}>C</div>
+          <span className={styles.logoText}>ChatEra</span>
+        </div>
 
       {/* New Chat */}
       <div className={styles.top}>
@@ -499,7 +509,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

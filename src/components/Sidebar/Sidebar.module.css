@@ -13,6 +13,8 @@
   border-right: 1px solid var(--border);
   overflow: hidden;
   position: relative;
+  transition: transform var(--transition-base), width var(--transition-base), opacity var(--transition-base);
+  z-index: 40;
 }
 
 /* Subtle gradient right-edge glow */
@@ -791,3 +793,74 @@
 
 .userMenuItemDanger { color: var(--error) !important; }
 .userMenuItemDanger:hover { background: rgba(244,63,94,0.08) !important; }
+
+/* ---- Responsive & Toggle Styles ---- */
+
+.sidebarClosed {
+  width: 0;
+  border-right: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebarOverlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 35;
+  opacity: 0;
+  animation: fadeIn 0.3s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.mobileCloseBtn {
+  display: none;
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  z-index: 50;
+  transition: all var(--transition-fast);
+}
+
+.mobileCloseBtn:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px; /* Force width on mobile */
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  .sidebarClosed {
+    transform: translateX(-100%);
+    width: 280px; /* keep width so it slides out cleanly */
+    opacity: 1; /* let transform handle hiding */
+  }
+
+  .mobileCloseBtn {
+    display: flex;
+  }
+
+  .logoHeader {
+    padding-right: 48px; /* make room for close button */
+  }
+}
+
