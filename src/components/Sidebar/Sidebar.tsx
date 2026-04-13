@@ -5,7 +5,7 @@ import styles from './Sidebar.module.css';
 import {
   Plus, Search, Pencil, Trash2, Check, X, LogOut, ChevronUp, ChevronDown,
   ChevronRight, FolderOpen, FolderPlus, MessageSquare, MoreHorizontal,
-  Settings, User, FolderX, Plug,
+  Settings, User, FolderX, Plug, PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
@@ -51,6 +51,7 @@ interface SidebarProps {
   user?: SidebarUser;
   isOpen?: boolean;
   onClose?: () => void;
+  onToggleSidebar?: () => void;
 }
 
 /* ---- Date grouping (for non-project view) ---- */
@@ -183,7 +184,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   onNewChat, onSelectChat, onDeleteChat, onRenameChat, onMoveChat,
   onCreateProject, onRenameProject, onDeleteProject, onSelectProject,
   onOpenSettings, onOpenConnectors, connectorActive, user,
-  isOpen = true, onClose,
+  isOpen = true, onClose, onToggleSidebar,
 }) => {
   const [search, setSearch] = useState('');
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -251,8 +252,18 @@ const Sidebar: React.FC<SidebarProps> = ({
         )}
         {/* ChatEra Logo */}
         <div className={styles.logoHeader}>
-          <div className={styles.logoMark}>C</div>
-          <span className={styles.logoText}>ChatEra</span>
+          <div className={styles.logoTitleBlock}>
+            <div className={styles.logoMark}>C</div>
+            <span className={styles.logoText}>ChatEra</span>
+          </div>
+          <button 
+             className={styles.desktopToggleBtn} 
+             onClick={onToggleSidebar} 
+             title={isOpen ? "Close sidebar" : "Open sidebar"}
+             style={{ display: 'flex', color: 'var(--text-secondary)' }}
+          >
+            {isOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+          </button>
         </div>
 
       {/* New Chat */}
@@ -265,7 +276,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </button>
 
         {/* Search */}
-        <div className={styles.searchContainer}>
+        <div className={styles.searchContainer} onClick={() => { if (!isOpen && onToggleSidebar) onToggleSidebar(); }}>
           <Search size={13} className={styles.searchIcon} />
           <input
             className={styles.searchInput}

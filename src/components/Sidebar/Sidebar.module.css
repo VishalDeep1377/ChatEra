@@ -38,6 +38,13 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.logoTitleBlock {
+  display: flex;
+  align-items: center;
   gap: 10px;
 }
 
@@ -796,13 +803,6 @@
 
 /* ---- Responsive & Toggle Styles ---- */
 
-.sidebarClosed {
-  width: 0;
-  border-right: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .sidebarOverlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -837,13 +837,127 @@
   color: var(--text-primary);
 }
 
+.desktopToggleBtn {
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.desktopToggleBtn:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+/* Base structural adjustments for logo header */
+.logoHeader {
+  padding: 16px 14px 10px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.logoTitleBlock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Desktop Mini Sidebar Mode */
+@media (min-width: 769px) {
+  .sidebarClosed {
+    width: 68px; /* Slightly wider than 60 just to give padding */
+  }
+  
+  .sidebarClosed .logoTitleBlock,
+  .sidebarClosed .newChat span,
+  .sidebarClosed .searchInput,
+  .sidebarClosed .searchClear,
+  .sidebarClosed .navEntry span:not(.connectorDot),
+  .sidebarClosed .navBadge,
+  .sidebarClosed .sectionHeader,
+  .sidebarClosed .projectsList,
+  .sidebarClosed .chatsDivider,
+  .sidebarClosed .chatHistory,
+  .sidebarClosed .userName,
+  .sidebarClosed .userEmail,
+  .sidebarClosed .chevron {
+    display: none !important;
+  }
+  
+  .sidebarClosed .logoHeader {
+    padding-left: 0;
+    padding-right: 0;
+    justify-content: center;
+  }
+  
+  .sidebarClosed .newChat {
+    padding: 10px;
+    justify-content: center;
+  }
+  .sidebarClosed .newChatIcon {
+    margin: 0;
+  }
+  
+  .sidebarClosed .searchContainer {
+    cursor: pointer;
+    padding: 10px 0;
+    margin-top: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+  }
+  .sidebarClosed .searchContainer:hover {
+    background: var(--glass-hover);
+    border-color: var(--border);
+  }
+  .sidebarClosed .searchIcon {
+    position: static;
+    transform: none;
+  }
+  
+  .sidebarClosed .navEntry {
+    justify-content: center;
+    padding: 10px 0;
+    position: relative;
+  }
+  
+  .sidebarClosed .connectorDot {
+    position: absolute;
+    top: 6px;
+    right: 14px;
+    margin-left: 0;
+  }
+  
+  .sidebarClosed .userProfile {
+    padding: 8px;
+    justify-content: center;
+  }
+  .sidebarClosed .userAvatar {
+    margin: 0;
+  }
+}
+
+/* Mobile Drawer Mode */
 @media (max-width: 768px) {
+  .desktopToggleBtn {
+    display: none;
+  }
+
   .sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    width: 280px; /* Force width on mobile */
+    width: 280px; 
     transform: translateX(0);
     opacity: 1;
     pointer-events: auto;
@@ -851,8 +965,8 @@
   
   .sidebarClosed {
     transform: translateX(-100%);
-    width: 280px; /* keep width so it slides out cleanly */
-    opacity: 1; /* let transform handle hiding */
+    width: 280px; 
+    opacity: 1; 
   }
 
   .mobileCloseBtn {
@@ -860,7 +974,7 @@
   }
 
   .logoHeader {
-    padding-right: 48px; /* make room for close button */
+    padding-right: 48px;
   }
 }
 

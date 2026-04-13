@@ -294,6 +294,7 @@ export default function Home() {
           user={session.user}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
+          onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
         />
 
         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
