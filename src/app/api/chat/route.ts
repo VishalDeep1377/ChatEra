@@ -44,8 +44,9 @@ async function tryStreamWithFallback(
     } catch (err: any) {
       const is429 = err.message?.includes("429") || err.status === 429;
       const is404 = err.message?.includes("404") || err.status === 404;
-      if (is429 || is404) {
-        console.warn(`Model ${modelName} failed (${is429 ? "429" : "404"}), trying next...`);
+      const is503 = err.message?.includes("503") || err.status === 503;
+      if (is429 || is404 || is503) {
+        console.warn(`Model ${modelName} failed (${is429 ? "429" : is404 ? "404" : "503"}), trying next...`);
         lastError = err;
         continue;
       }

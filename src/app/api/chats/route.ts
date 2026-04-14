@@ -3,6 +3,8 @@ import dbConnect from "@/lib/mongoose";
 import { Chat } from "@/models/Chat";
 import { NextRequest, NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
