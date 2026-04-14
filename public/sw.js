@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chatera-v1';
+const CACHE_NAME = 'chatera-v2';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',

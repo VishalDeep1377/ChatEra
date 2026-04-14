@@ -10,15 +10,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      allowDangerousEmailAccountLinking: true,
       authorization: {
-        url: "https://accounts.google.com/o/oauth2/v2/auth",
-        params: { prompt: "consent", access_type: "offline", response_type: "code" },
-      },
-      token: {
-        url: "https://oauth2.googleapis.com/token",
-      },
-      userinfo: {
-        url: "https://openidconnect.googleapis.com/v1/userinfo",
+        params: {
+          prompt: "select_account",
+        },
       },
     }),
     Nodemailer({

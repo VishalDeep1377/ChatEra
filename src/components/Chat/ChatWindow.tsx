@@ -1,4 +1,5 @@
 'use client';
+// Force Turbopack rebuild
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import styles from './ChatWindow.module.css';
