@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar/Sidebar';
 import ChatWindow from '@/components/Chat/ChatWindow';
 import SettingsModal from '@/components/Modals/SettingsModal';
 import ConnectorsModal from '@/components/Connectors/ConnectorsModal';
+import AppsModal from '@/components/Modals/AppsModal';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 
@@ -47,6 +48,7 @@ export default function Home() {
   // UI state
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [connectorsOpen, setConnectorsOpen] = useState(false);
+  const [appsOpen, setAppsOpen] = useState(false);
   const [systemPrompt, setSystemPrompt] = useState('');
   const [connectorContext, setConnectorContext] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -290,6 +292,7 @@ export default function Home() {
           onSelectProject={handleSelectProject}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenConnectors={() => setConnectorsOpen(true)}
+          onOpenApps={() => setAppsOpen(true)}
           connectorActive={!!connectorContext}
           user={session.user}
           isOpen={isSidebarOpen}
@@ -328,6 +331,11 @@ export default function Home() {
             return ctx ? `${base}\n\n---\n${ctx}` : base;
           });
         }}
+      />
+
+      <AppsModal
+        isOpen={appsOpen}
+        onClose={() => setAppsOpen(false)}
       />
     </>
   );

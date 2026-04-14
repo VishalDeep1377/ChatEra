@@ -254,11 +254,6 @@
   color: var(--text-tertiary);
   transition: all var(--transition-fast);
 }
-.sectionAction:hover {
-  color: var(--accent-2);
-  background: var(--accent-subtle);
-}
-
 /* ---- New Project Form ---- */
 .createProjectForm {
   padding: 8px 10px;

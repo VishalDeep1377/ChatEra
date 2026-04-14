@@ -6,7 +6,7 @@ import styles from './ChatWindow.module.css';
 import MarkdownRenderer from './MarkdownRenderer';
 import {
   ArrowUp, Plus, Square, Copy, RefreshCw, ThumbsUp, ThumbsDown,
-  Check, Sparkles, Menu, X
+  Check, Sparkles, Menu, X, Download
 } from 'lucide-react';
 
 interface Message {
@@ -256,6 +256,27 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                       title="Copy"
                     >
                       {copiedIndex === index ? <Check size={14} /> : <Copy size={14} />}
+                    </button>
+                    <button
+                      className={styles.actionIconBtn}
+                      onClick={() => {
+                        import('jspdf').then(({ jsPDF }) => {
+                          const doc = new jsPDF();
+                          const splitText = doc.splitTextToSize(msg.content.replace(/[*#_`]/g, ''), 180);
+                          doc.setFont("helvetica", "normal");
+                          doc.setFontSize(12);
+                          let y = 15;
+                          for (let i = 0; i < splitText.length; i++) {
+                            if (y > 280) { doc.addPage(); y = 15; }
+                            doc.text(splitText[i], 15, y);
+                            y += 7;
+                          }
+                          doc.save('ChatEra-Response.pdf');
+                        });
+                      }}
+                      title="Export as PDF"
+                    >
+                      <Download size={14} />
                     </button>
                     {index === messages.length - 1 && !isLoading && (
                       <button

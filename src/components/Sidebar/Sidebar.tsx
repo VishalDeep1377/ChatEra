@@ -47,6 +47,7 @@ interface SidebarProps {
   onSelectProject: (projectId: string | null) => void;
   onOpenSettings: () => void;
   onOpenConnectors: () => void;
+  onOpenApps: () => void;
   connectorActive?: boolean;
   user?: SidebarUser;
   isOpen?: boolean;
@@ -183,7 +184,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   chats, projects, currentChatId, activeProjectId,
   onNewChat, onSelectChat, onDeleteChat, onRenameChat, onMoveChat,
   onCreateProject, onRenameProject, onDeleteProject, onSelectProject,
-  onOpenSettings, onOpenConnectors, connectorActive, user,
+  onOpenSettings, onOpenConnectors, onOpenApps, connectorActive, user,
   isOpen = true, onClose, onToggleSidebar,
 }) => {
   const [search, setSearch] = useState('');
@@ -301,6 +302,15 @@ const Sidebar: React.FC<SidebarProps> = ({
           <Plug size={15} />
           <span>Connectors</span>
           {connectorActive && <span className={styles.connectorDot} />}
+        </button>
+
+        {/* ---- Apps nav item ---- */}
+        <button
+          className={styles.navEntry}
+          onClick={onOpenApps}
+        >
+          <Plug size={15} />
+          <span>Apps</span>
         </button>
 
         {/* ---- All Chats nav item ---- */}

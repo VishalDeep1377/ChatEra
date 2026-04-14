@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import styles from './SettingsModal.module.css';
-import { X, Save, RotateCcw, Sun, Moon, Monitor, Bot, LogOut, User } from 'lucide-react';
-import { signOut } from 'next-auth/react';
+import { X, Save, RotateCcw, Sun, Moon, Monitor, Bot, LogOut, User, Edit2, Loader2, Check } from 'lucide-react';
+import { signOut, useSession } from 'next-auth/react';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -27,6 +27,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const [systemPrompt, setSystemPrompt] = useState(initialSystemPrompt || DEFAULT_PROMPT);
   const [theme, setTheme] = useState<Theme>('dark');
   const [saved, setSaved] = useState(false);
+  const { update } = useSession();
+
+  // Profile editing state
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [newName, setNewName] = useState(user?.name || '');
+  const [isSavingName, setIsSavingName] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -55,6 +61,29 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const getInitials = (name?: string | null) => {
     if (!name) return '?';
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  };
+
+  const handleUpdateName = async () => {
+    if (!newName.trim() || newName.trim() === user?.name) {
+      setIsEditingName(false);
+      return;
+    }
+    setIsSavingName(true);
+    try {
+      const res = await fetch('/api/users/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName.trim() })
+      });
+      if (res.ok) {
+        await update(); // Force NextAuth to pull fresh name from DB
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsSavingName(false);
+      setIsEditingName(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -143,8 +172,33 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                       : <span>{getInitials(user?.name || user?.email)}</span>
                     }
                   </div>
-                  <div>
-                    <div className={styles.accountName}>{user?.name || 'User'}</div>
+                  <div className={styles.accountInfo}>
+                    {isEditingName ? (
+                      <div className={styles.editNameRow}>
+                        <input
+                          autoFocus
+                          type="text"
+                          className={styles.editNameInput}
+                          value={newName}
+                          onChange={(e) => setNewName(e.target.value)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') handleUpdateName(); if (e.key === 'Escape') setIsEditingName(false); }}
+                          disabled={isSavingName}
+                        />
+                        <button className={styles.saveNameBtn} onClick={handleUpdateName} disabled={isSavingName}>
+                          {isSavingName ? <Loader2 size={14} className="spin" /> : <Check size={14} />}
+                        </button>
+                        <button className={styles.cancelNameBtn} onClick={() => { setIsEditingName(false); setNewName(user?.name || ''); }} disabled={isSavingName}>
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className={styles.accountNameRow}>
+                        <div className={styles.accountName}>{user?.name || 'User'}</div>
+                        <button className={styles.editNameBtn} onClick={() => { setNewName(user?.name || ''); setIsEditingName(true); }}>
+                          <Edit2 size={13} />
+                        </button>
+                      </div>
+                    )}
                     <div className={styles.accountEmail}>{user?.email}</div>
                   </div>
                 </div>
