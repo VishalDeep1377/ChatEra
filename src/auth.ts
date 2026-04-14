@@ -12,7 +12,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       authorization: {
         url: "https://accounts.google.com/o/oauth2/v2/auth",
-        params: { prompt: "select_account", access_type: "offline", response_type: "code" },
+        params: { prompt: "consent", access_type: "offline", response_type: "code" },
       },
       token: {
         url: "https://oauth2.googleapis.com/token",
