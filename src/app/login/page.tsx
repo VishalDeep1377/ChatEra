@@ -12,7 +12,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
 
   const handleGoogleLogin = () => {
-    signIn('google', { callbackUrl: '/' });
+    signIn('google', { callbackUrl: '/' }, { prompt: 'select_account' });
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
