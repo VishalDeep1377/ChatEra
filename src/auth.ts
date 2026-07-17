@@ -30,8 +30,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
       from: process.env.EMAIL_FROM,
       async sendVerificationRequest({ identifier: to, url, provider }) {
-        // Send email via Resend direct HTTP API to bypass all SMTP/SSL errors
-        const apiKey = provider.server.auth.pass;
+        // Send email via Resend direct HTTP API using the environment variable directly
+        const apiKey = process.env.EMAIL_SERVER_PASSWORD;
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
