@@ -32,6 +32,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       async sendVerificationRequest({ identifier: to, url, provider }) {
         // Send email via Resend direct HTTP API using the environment variable directly
         const apiKey = process.env.EMAIL_SERVER_PASSWORD;
+        console.log("DEBUG API KEY INFO: length =", apiKey?.length, "starts with 're_'?", apiKey?.startsWith("re_"));
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
