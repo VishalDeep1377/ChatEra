@@ -14,17 +14,29 @@
   text-align: center;
 }
 
-.logo {
-  font-size: 32px;
-  color: var(--accent);
-  margin-bottom: 16px;
-  display: inline-block;
-  animation: pulse 2s ease-in-out infinite;
+.logoMark {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: all var(--transition-base);
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+[data-theme='light'] .logoMark {
+  background: var(--accent-subtle);
+  border: 2px solid var(--accent-primary);
+  box-shadow: none;
 }
 
 @keyframes pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(0.95); }
+  50% { opacity: 0.92; transform: scale(0.97); }
 }
 
 .title {
@@ -126,24 +138,30 @@
   width: 100%;
   padding: 11px;
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: white;
+  background: var(--accent-subtle);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-accent);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  border: none;
   font-family: var(--font-sans);
   transition: background var(--transition-base), opacity var(--transition-fast);
   margin-top: 2px;
 }
-.emailBtn:hover:not(:disabled) { background: var(--accent-hover); }
+.emailBtn:hover:not(:disabled) {
+  opacity: 0.85;
+  background: rgba(217, 121, 63, 0.2);
+}
+[data-theme='light'] .emailBtn:hover:not(:disabled) {
+  background: rgba(193, 101, 47, 0.15);
+}
 .emailBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255,255,255,0.3);
-  border-top-color: white;
+  border: 2px solid var(--accent-subtle);
+  border-top-color: var(--accent-primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   display: inline-block;

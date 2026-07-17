@@ -55,7 +55,18 @@ export default function LoginPage() {
           <InstallButton />
         </div>
 
-        <div className={styles.logo}>✦</div>
+        <div className={styles.logoMark}>
+          <svg viewBox="0 0 24 24" width="36" height="36">
+            <path
+              d="M6 6 h12 a3 3 0 0 1 3 3 v6 a3 3 0 0 1 -3 3 h-8 l-4 4 v-4 a3 3 0 0 1 -3 -3 v-6 a3 3 0 0 1 3 -3 z"
+              fill="var(--logo-bubble-bg)"
+            />
+            <path
+              d="M12 7.5 Q12 12 16.5 12 Q12 12 12 16.5 Q12 12 7.5 12 Q12 12 12 7.5 Z"
+              fill="var(--logo-star-color)"
+            />
+          </svg>
+        </div>
         <h1 className={styles.title}>Welcome to ChatEra</h1>
         <p className={styles.subtitle}>Sign in to start your AI conversation</p>
 

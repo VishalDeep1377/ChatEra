@@ -63,11 +63,27 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const speechStartInputRef = useRef<string>('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const isNearBottomRef = useRef(true);
+
+  // Sync input value to a ref for speech recognition to avoid re-creating the callback on every character
+  const inputRef = useRef(input);
+  useEffect(() => {
+    inputRef.current = input;
+  }, [input]);
+
+  // Clean up speech recognition on component unmount
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+    };
+  }, []);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -145,23 +161,49 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
     
+    // Check if device is mobile. Continuous mode can fail or freeze on mobile browsers.
+    const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    recognition.continuous = !isMobile;
+    recognition.interimResults = true;
+    recognition.lang = typeof navigator !== 'undefined' ? (navigator.language || 'en-US') : 'en-US';
+
+    speechStartInputRef.current = inputRef.current;
+
     recognition.onresult = (event: any) => {
       let finalTranscript = '';
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
+      let interimTranscript = '';
+      for (let i = 0; i < event.results.length; ++i) {
+        const transcript = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
+          finalTranscript += transcript;
+        } else {
+          interimTranscript += transcript;
         }
       }
-      if (finalTranscript) {
-        setInput(prev => prev ? prev + ' ' + finalTranscript : finalTranscript);
-      }
+      
+      const currentSpeechText = (finalTranscript + interimTranscript).trim();
+      const baseText = speechStartInputRef.current;
+      setInput(baseText ? `${baseText} ${currentSpeechText}` : currentSpeechText);
     };
 
-    recognition.onerror = () => {
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error event:', event);
       setIsListening(false);
+      
+      let message = 'An error occurred during speech recognition.';
+      if (event.error === 'not-allowed') {
+        message = 'Microphone access denied. Please enable microphone permission in your browser/device settings.';
+      } else if (event.error === 'network') {
+        message = 'Network error. Speech recognition requires an active internet connection.';
+      } else if (event.error === 'no-speech') {
+        message = 'No speech detected. Please speak closer to your microphone.';
+      } else if (event.error === 'service-not-allowed') {
+        message = 'Speech recognition service not allowed on this browser/insecure context.';
+      } else if (event.error === 'aborted') {
+        return; // Don't show alert if it was aborted by the user
+      }
+      alert(message);
     };
 
     recognition.onend = () => {
@@ -173,7 +215,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       recognition.start();
       setIsListening(true);
     } catch (e) {
+      console.error('Speech recognition start failed:', e);
       setIsListening(false);
+      alert('Failed to start speech recognition: ' + e);
     }
   }, [isListening]);
 

@@ -1,8 +1,9 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
+  background: rgba(26, 25, 21, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -17,17 +18,23 @@
 }
 
 .modal {
-  background: var(--bg-secondary);
+  background: rgba(36, 35, 32, 0.85); /* translucent bg-secondary */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-strong);
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   width: 100%;
   max-width: 800px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 50px rgba(26, 25, 21, 0.4);
   animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   overflow: hidden;
+}
+[data-theme='light'] .modal {
+  background: rgba(240, 238, 230, 0.85); /* translucent light bg-secondary */
+  box-shadow: 0 20px 50px rgba(45, 42, 38, 0.08);
 }
 
 @keyframes slideUp {
@@ -46,7 +53,7 @@
 .title {
   font-size: 22px;
   font-weight: 700;
-  background: linear-gradient(135deg, #fff, #a1a1aa);
+  background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -94,17 +101,17 @@
   flex-direction: column;
   background: var(--bg-primary);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   text-decoration: none;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all var(--transition-base);
   position: relative;
 }
 
 .card:hover {
-  transform: translateY(-8px);
-  border-color: var(--accent);
-  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.2);
+  transform: translateY(-4px);
+  border-color: var(--accent-primary);
+  box-shadow: 0 4px 16px var(--accent-subtle);
 }
 
 .imageWrapper {
@@ -127,7 +134,7 @@
 .overlay_hover {
   position: absolute;
   inset: 0;
-  background: rgba(124, 58, 237, 0.3);
+  background: var(--accent-subtle);
   display: flex;
   align-items: center;
   justify-content: center;

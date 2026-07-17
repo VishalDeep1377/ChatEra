@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import styles from './SettingsModal.module.css';
-import { X, Save, RotateCcw, Sun, Moon, Monitor, Bot, LogOut, User, Edit2, Loader2, Check } from 'lucide-react';
+import { X, Save, RotateCcw, Sun, Moon, Monitor, Bot, LogOut, User, Edit2, Loader2, Check, Trash2 } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 
 interface SettingsModalProps {
@@ -29,10 +29,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const [saved, setSaved] = useState(false);
   const { update } = useSession();
 
-  // Profile editing state
   const [isEditingName, setIsEditingName] = useState(false);
   const [newName, setNewName] = useState(user?.name || '');
   const [isSavingName, setIsSavingName] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -83,6 +84,19 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setIsSavingName(false);
       setIsEditingName(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!deleteConfirm) { setDeleteConfirm(true); return; }
+    setIsDeleting(true);
+    try {
+      await fetch('/api/users/profile', { method: 'DELETE' });
+      await signOut({ callbackUrl: '/login' });
+    } catch (e) {
+      console.error(e);
+      setIsDeleting(false);
+      setDeleteConfirm(false);
     }
   };
 
@@ -212,6 +226,22 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     <LogOut size={15} />
                     Sign out of ChatEra
                   </button>
+
+                  <h4 className={styles.dangerTitle} style={{ marginTop: 20, color: 'var(--error, #e53e3e)' }}>Danger Zone</h4>
+                  <button
+                    className={styles.deleteAccountBtn}
+                    onClick={handleDeleteAccount}
+                    disabled={isDeleting}
+                    onMouseLeave={() => setDeleteConfirm(false)}
+                  >
+                    {isDeleting ? <Loader2 size={14} className="spin" /> : <Trash2 size={14} />}
+                    {isDeleting ? 'Deleting...' : deleteConfirm ? 'Click again to confirm' : 'Delete my account'}
+                  </button>
+                  {deleteConfirm && (
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
+                      This will permanently delete all your chats, projects, and account data.
+                    </p>
+                  )}
                 </div>
               </div>
             )}

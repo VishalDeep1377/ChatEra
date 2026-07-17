@@ -188,6 +188,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   isOpen = true, onClose, onToggleSidebar,
 }) => {
   const [search, setSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<Chat[] | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [projectsCollapsed, setProjectsCollapsed] = useState(false);
   const [creatingProject, setCreatingProject] = useState(false);
@@ -205,24 +207,34 @@ const Sidebar: React.FC<SidebarProps> = ({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  // Debounced server-side search
+  useEffect(() => {
+    if (!search.trim()) { setSearchResults(null); return; }
+    const timer = setTimeout(async () => {
+      setSearchLoading(true);
+      try {
+        const res = await fetch(`/api/chats?q=${encodeURIComponent(search.trim())}`);
+        if (res.ok) setSearchResults(await res.json());
+      } catch { /* silent */ } finally {
+        setSearchLoading(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const getInitials = (name?: string | null) => {
     if (!name) return '?';
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
-  /* Search filtering */
-  const searchFiltered = search
-    ? chats.filter(c => c.title.toLowerCase().includes(search.toLowerCase()))
-    : null;
-
   /* Chats to show in main area */
-  const visibleChats = searchFiltered
-    ? searchFiltered
+  const visibleChats = searchResults
+    ? searchResults
     : activeProjectId
       ? chats.filter(c => c.projectId === activeProjectId)
       : chats.filter(c => !c.projectId);
 
-  const grouped = (!searchFiltered && !activeProjectId)
+  const grouped = (!searchResults && !activeProjectId)
     ? groupByDate(visibleChats)
     : { [activeProjectId ? `Project Chats (${visibleChats.length})` : `Results (${visibleChats.length})`]: visibleChats };
 
@@ -254,7 +266,18 @@ const Sidebar: React.FC<SidebarProps> = ({
         {/* ChatEra Logo */}
         <div className={styles.logoHeader}>
           <div className={styles.logoTitleBlock}>
-            <div className={styles.logoMark}>C</div>
+            <div className={styles.logoMark}>
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path
+                  d="M6 6 h12 a3 3 0 0 1 3 3 v6 a3 3 0 0 1 -3 3 h-8 l-4 4 v-4 a3 3 0 0 1 -3 -3 v-6 a3 3 0 0 1 3 -3 z"
+                  fill="var(--logo-bubble-bg)"
+                />
+                <path
+                  d="M12 7.5 Q12 12 16.5 12 Q12 12 12 16.5 Q12 12 7.5 12 Q12 12 12 7.5 Z"
+                  fill="var(--logo-star-color)"
+                />
+              </svg>
+            </div>
             <span className={styles.logoText}>ChatEra</span>
           </div>
           <button 
@@ -283,10 +306,13 @@ const Sidebar: React.FC<SidebarProps> = ({
             className={styles.searchInput}
             placeholder="Search conversations..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => { setSearch(e.target.value); if (!e.target.value.trim()) setSearchResults(null); }}
           />
-          {search && (
-            <button className={styles.searchClear} onClick={() => setSearch('')}>
+          {searchLoading && (
+            <span className={styles.searchSpinner} />
+          )}
+          {search && !searchLoading && (
+            <button className={styles.searchClear} onClick={() => { setSearch(''); setSearchResults(null); }}>
               <X size={12} />
             </button>
           )}

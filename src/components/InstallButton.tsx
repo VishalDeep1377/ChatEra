@@ -66,20 +66,20 @@ export default function InstallButton() {
         gap: '7px',
         padding: '7px 14px',
         borderRadius: '999px',
-        background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+        background: 'var(--accent)',
         border: 'none',
-        color: 'white',
+        color: 'var(--text-on-accent)',
         fontSize: '13px',
         fontWeight: '600',
         cursor: 'pointer',
         fontFamily: 'var(--font-sans)',
-        boxShadow: '0 0 16px rgba(124,58,237,0.4)',
+        boxShadow: 'var(--shadow-sm)',
         transition: 'all 0.2s ease',
         whiteSpace: 'nowrap',
         flexShrink: 0,
       }}
-      onMouseEnter={e => (e.currentTarget.style.boxShadow = '0 0 28px rgba(124,58,237,0.65)')}
-      onMouseLeave={e => (e.currentTarget.style.boxShadow = '0 0 16px rgba(124,58,237,0.4)')}
+      onMouseEnter={e => (e.currentTarget.style.boxShadow = 'var(--shadow-md)')}
+      onMouseLeave={e => (e.currentTarget.style.boxShadow = 'var(--shadow-sm)')}
       title="Install ChatEra as an app"
     >
       <Download size={14} />

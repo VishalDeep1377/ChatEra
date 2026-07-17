@@ -1,8 +1,9 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(6px);
+  background: rgba(26, 25, 21, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: var(--z-modal);
   display: flex;
   align-items: center;
@@ -13,7 +14,9 @@
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .modal {
-  background: var(--bg-secondary);
+  background: rgba(36, 35, 32, 0.85); /* translucent bg-secondary */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);
   width: 100%;
@@ -25,6 +28,9 @@
   box-shadow: var(--shadow-lg);
   animation: slideUp 0.2s ease;
   overflow: hidden;
+}
+[data-theme='light'] .modal {
+  background: rgba(240, 238, 230, 0.85); /* translucent light bg-secondary */
 }
 @keyframes slideUp {
   from { transform: translateY(20px); opacity: 0; }
@@ -52,7 +58,7 @@
 }
 .closeBtn {
   padding: 6px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--text-tertiary);
   transition: background var(--transition-fast), color var(--transition-fast);
   flex-shrink: 0;
@@ -90,7 +96,7 @@
   gap: 10px;
   width: 100%;
   padding: 9px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: none;
   background: none;
   cursor: pointer;
@@ -104,7 +110,7 @@
 .navIcon {
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -243,17 +249,18 @@
   justify-content: center;
   gap: 8px;
   padding: 11px 20px;
-  background: var(--accent);
-  color: white;
-  border: none;
+  background: var(--accent-subtle);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-accent);
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   font-family: var(--font-sans);
-  transition: background var(--transition-base);
+  transition: background var(--transition-base), opacity var(--transition-base);
 }
-.connectBtn:hover:not(:disabled) { background: var(--accent-hover); }
+.connectBtn:hover:not(:disabled) { opacity: 0.85; background: rgba(217, 121, 63, 0.2); }
+[data-theme='light'] .connectBtn:hover:not(:disabled) { background: rgba(193, 101, 47, 0.15); }
 .connectBtn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* Connected badge */
@@ -383,17 +390,18 @@
   justify-content: center;
   gap: 8px;
   padding: 11px 20px;
-  background: var(--accent);
-  color: white;
-  border: none;
+  background: var(--accent-subtle);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-accent);
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   font-family: var(--font-sans);
-  transition: background var(--transition-base);
+  transition: background var(--transition-base), opacity var(--transition-base);
 }
-.injectBtn:hover:not(:disabled) { background: var(--accent-hover); }
+.injectBtn:hover:not(:disabled) { opacity: 0.85; background: rgba(217, 121, 63, 0.2); }
+[data-theme='light'] .injectBtn:hover:not(:disabled) { background: rgba(193, 101, 47, 0.15); }
 .injectBtn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .loading {

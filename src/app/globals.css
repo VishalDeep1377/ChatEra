@@ -1,89 +1,95 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 /* =========================================
-   DESIGN TOKENS — ChatEra Premium
+   DESIGN TOKENS — ChatEra Warm Minimalist
    ========================================= */
 :root {
-  /* ---- Core Dark Palette ---- */
-  --bg-primary:    #0a0a0f;
-  --bg-secondary:  #111118;
-  --bg-tertiary:   #07070b;
-  --bg-input:      rgba(255,255,255,0.05);
-  --bg-hover:      rgba(255,255,255,0.06);
-  --bg-active:     rgba(255,255,255,0.09);
-  --bg-tooltip:    #1c1c28;
+  /* ---- Core Dark Palette (Default) ---- */
+  --bg-primary:    #1A1915;
+  --bg-secondary:  #242320;
+  --bg-elevated:   #2C2A25;
+  --bg-input:      #26251F;
+  --bg-hover:      rgba(255, 255, 255, 0.05); /* subtle 5% opacity background tint */
+  --bg-active:     rgba(255, 255, 255, 0.07);
+  --bg-tooltip:    #2C2A25;
 
   /* ---- Surfaces ---- */
-  --surface-1:  #16161f;
-  --surface-2:  #1e1e2a;
-  --surface-3:  #26263a;
+  --surface-1:  #242320;
+  --surface-2:  #2C2A25;
+  --surface-3:  #33312A;
 
   /* ---- Text ---- */
-  --text-primary:   #f0f0f8;
-  --text-secondary: #9090b0;
-  --text-tertiary:  #50506a;
-  --text-on-accent: #ffffff;
+  --text-primary:   #EDEAE3;
+  --text-secondary: #9C988E;
+  --text-tertiary:  #706D64;
+  --text-on-accent: #FAF9F5; /* Warm off-white instead of pure white */
 
-  /* ---- Premium Violet Accent ---- */
-  --accent:           #7c3aed;
-  --accent-2:         #a855f7;
-  --accent-hover:     #8b5cf6;
-  --accent-subtle:    rgba(124, 58, 237, 0.15);
-  --accent-glow:      0 0 24px rgba(124, 58, 237, 0.35);
-  --accent-gradient:  linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
-  --accent-gradient-h:linear-gradient(135deg, #7c3aed, #c084fc);
+  /* ---- Logo Colors ---- */
+  --logo-bubble-bg:  #1A1915;
+  --logo-star-color:  #EDEAE3;
+
+  /* ---- Premium Terracotta Accent ---- */
+  --accent-primary:   #D9793F;
+  --accent:           #D9793F;
+  --accent-2:         #E68A4F;
+  --accent-hover:     #E68A4F;
+  --accent-subtle:    rgba(217, 121, 63, 0.12);
+  --accent-glow:      0 0 16px rgba(217, 121, 63, 0.15);
+  --accent-gradient:  linear-gradient(135deg, #D9793F 0%, #E68A4F 100%);
+  --accent-gradient-h:linear-gradient(135deg, #D9793F, #F39D68);
 
   /* ---- Glass ---- */
-  --glass-bg:       rgba(255,255,255,0.04);
-  --glass-border:   rgba(255,255,255,0.08);
-  --glass-hover:    rgba(255,255,255,0.07);
+  --glass-bg:       rgba(255,255,255,0.02);
+  --glass-border:   #3A382F;
+  --glass-hover:    rgba(255,255,255,0.04);
   --glass-blur:     12px;
 
   /* ---- Borders ---- */
-  --border:         rgba(255,255,255,0.07);
-  --border-strong:  rgba(255,255,255,0.14);
-  --border-input:   rgba(255,255,255,0.10);
-  --border-accent:  rgba(124, 58, 237, 0.4);
+  --border:         #3A382F;
+  --border-strong:  #4E4B3F;
+  --border-input:   #3A382F;
+  --border-accent:  rgba(217, 121, 63, 0.35);
+  --border-subtle:  #3A382F;
 
   /* ---- Code ---- */
-  --code-bg:     #0d0d18;
-  --code-border: #1e1e30;
-  --code-header: #141420;
+  --code-bg:     #26251F;
+  --code-border: #3A382F;
+  --code-header: #201F1A;
 
   /* ---- User bubble ---- */
-  --user-bubble-bg: linear-gradient(135deg, #4f46e5, #7c3aed);
+  --user-bubble-bg: #33312A;
 
   /* ---- Status ---- */
-  --success: #22c55e;
-  --error:   #f43f5e;
-  --warning: #f59e0b;
+  --success: #4C7A5D;
+  --error:   #B3452C;
+  --warning: #D9793F;
 
   /* ---- Shadows ---- */
-  --shadow-sm:    0 1px 3px rgba(0,0,0,0.5);
-  --shadow-md:    0 4px 16px rgba(0,0,0,0.6);
-  --shadow-lg:    0 12px 40px rgba(0,0,0,0.7);
-  --shadow-input: 0 0 0 2px rgba(124, 58, 237, 0.4), 0 0 20px rgba(124, 58, 237, 0.15);
-  --shadow-glow:  0 0 30px rgba(124, 58, 237, 0.25);
+  --shadow-sm:    0 1px 2px rgba(0,0,0,0.15);
+  --shadow-md:    0 4px 12px rgba(0,0,0,0.25);
+  --shadow-lg:    0 12px 32px rgba(0,0,0,0.35);
+  --shadow-input: 0 0 0 2px var(--accent-primary), 0 0 8px rgba(217, 121, 63, 0.4);
+  --shadow-glow:  0 0 20px rgba(217, 121, 63, 0.15);
 
   /* ---- Sidebar ---- */
   --sidebar-width: 260px;
-  --sidebar-bg:    #0d0d14;
+  --sidebar-bg:    #242320;
 
   /* ---- Radius ---- */
-  --radius-sm:   8px;
+  --radius-sm:   6px;
   --radius-md:   12px;
-  --radius-lg:   18px;
+  --radius-lg:   16px;
   --radius-xl:   24px;
   --radius-full: 9999px;
 
   /* ---- Transitions ---- */
-  --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 150ms ease-out;
+  --transition-base: 200ms ease-out;
+  --transition-slow: 300ms ease-in-out;
 
   /* ---- Typography ---- */
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  --font-sans: 'Inter', -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
   /* ---- Z-Index ---- */
   --z-sidebar: 100;
@@ -95,40 +101,62 @@
    LIGHT MODE OVERRIDES
    ========================================= */
 [data-theme='light'] {
-  --bg-primary:    #f8f8fc;
-  --bg-secondary:  #ffffff;
-  --bg-tertiary:   #f0f0f8;
-  --bg-input:      rgba(0,0,0,0.04);
-  --bg-hover:      rgba(0,0,0,0.05);
-  --bg-active:     rgba(0,0,0,0.08);
-  --bg-tooltip:    #ffffff;
+  --bg-primary:    #FAF9F5;
+  --bg-secondary:  #F0EEE6;
+  --bg-elevated:   #FFFFFF;
+  --bg-input:      #F5F1E8;
+  --bg-hover:      rgba(0, 0, 0, 0.05); /* subtle 5% opacity background tint */
+  --bg-active:     rgba(0, 0, 0, 0.07);
+  --bg-tooltip:    #FFFFFF;
 
-  --surface-1:  #ffffff;
-  --surface-2:  #f4f4f8;
-  --surface-3:  #e8e8f0;
+  --surface-1:  #F0EEE6;
+  --surface-2:  #FFFFFF;
+  --surface-3:  #EAE7DD;
 
-  --text-primary:   #0f0f1a;
-  --text-secondary: #50506a;
-  --text-tertiary:  #9090b0;
+  --text-primary:   #2D2A26;
+  --text-secondary: #6B6862;
+  --text-tertiary:  #A39F97;
+  --text-on-accent: #FAF9F5; /* Warm off-white instead of pure white */
 
-  --glass-bg:     rgba(0,0,0,0.03);
-  --glass-border: rgba(0,0,0,0.08);
-  --glass-hover:  rgba(0,0,0,0.05);
+  /* ---- Logo Colors ---- */
+  --logo-bubble-bg:  #FFFFFF;
+  --logo-star-color:  #C1652F;
 
-  --border:         rgba(0,0,0,0.08);
-  --border-strong:  rgba(0,0,0,0.14);
-  --border-input:   rgba(0,0,0,0.10);
+  --accent-primary:   #C1652F;
+  --accent:           #C1652F;
+  --accent-2:         #D9793F;
+  --accent-hover:     #A8531F;
+  --accent-subtle:    rgba(193, 101, 47, 0.1);
+  --accent-glow:      0 0 16px rgba(193, 101, 47, 0.12);
+  --accent-gradient:  linear-gradient(135deg, #C1652F 0%, #D9793F 100%);
+  --accent-gradient-h:linear-gradient(135deg, #C1652F, #E68A4F);
 
-  --code-bg:     #f4f4f8;
-  --code-border: #e0e0f0;
-  --code-header: #eaeaf2;
+  --glass-bg:     rgba(0, 0, 0, 0.01);
+  --glass-border: #E5E2D9;
+  --glass-hover:  rgba(0, 0, 0, 0.03);
 
-  --sidebar-bg:   #ededf5;
+  --border:         #E5E2D9;
+  --border-strong:  #D2CEBF;
+  --border-input:   #E5E2D9;
+  --border-accent:  rgba(193, 101, 47, 0.3);
+  --border-subtle:  #E5E2D9;
 
-  --shadow-sm:    0 1px 3px rgba(0,0,0,0.08);
-  --shadow-md:    0 4px 16px rgba(0,0,0,0.10);
-  --shadow-lg:    0 12px 40px rgba(0,0,0,0.15);
-  --shadow-input: 0 0 0 2px rgba(124,58,237,0.3);
+  --code-bg:     #F5F1E8;
+  --code-border: #E5E2D9;
+  --code-header: #EAE6DB;
+
+  --user-bubble-bg: #EAE7DD;
+
+  --sidebar-bg:   #F0EEE6;
+
+  --shadow-sm:    0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md:    0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg:    0 12px 32px rgba(0,0,0,0.12);
+  --shadow-input: 0 0 0 2px var(--accent-primary), 0 0 8px rgba(193, 101, 47, 0.3);
+  --shadow-glow:  0 0 20px rgba(193, 101, 47, 0.08);
+
+  --success: #4C7A5D;
+  --error: #B3452C;
 }
 
 /* =========================================
@@ -148,7 +176,7 @@ html, body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-size: 15px;
+  font-size: 16px; /* Spec: 16px / line-height 1.65 */
   line-height: 1.65;
 }
 
@@ -158,15 +186,15 @@ body {
 }
 
 /* =========================================
-   SCROLLBAR
+   SCROLLBAR (Muted, auto-hiding style)
    ========================================= */
-::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
+  background: var(--border);
   border-radius: var(--radius-full);
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
 
 /* =========================================
    BUTTONS & INTERACTIVE
@@ -181,7 +209,7 @@ button {
 }
 
 a {
-  color: var(--accent-2);
+  color: var(--accent);
   text-decoration: none;
   transition: color var(--transition-base);
 }
@@ -196,15 +224,30 @@ input, textarea {
 }
 
 /* =========================================
-   GLOBAL LOADING SPINNER
+   TYPOGRAPHY Hierarchy
+   ========================================= */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em; /* Negative tracking for headings */
+}
+
+/* =========================================
+   MUTED LOADING STATE
    ========================================= */
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--accent-primary);
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite, spinnerPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes spinnerPulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.05); }
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -213,7 +256,7 @@ input, textarea {
    ANIMATIONS
    ========================================= */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -222,38 +265,7 @@ input, textarea {
   to   { transform: translateX(0); }
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 0.5; }
-  50%       { opacity: 1; }
-}
-
-@keyframes gradientShift {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes glowPulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(124,58,237,0.3); }
-  50%       { box-shadow: 0 0 40px rgba(124,58,237,0.55); }
-}
-
-.fadeIn { animation: fadeIn 0.3s ease forwards; }
-
-/* =========================================
-   TEXT GRADIENT UTILITY
-   ========================================= */
-.gradientText {
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+.fadeIn { animation: fadeIn 0.2s ease-out forwards; }
 
 /* =========================================
    CODE HIGHLIGHT OVERRIDES
@@ -261,7 +273,7 @@ input, textarea {
 pre {
   background: var(--code-bg) !important;
   border-radius: var(--radius-md) !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   line-height: 1.6 !important;
   border: 1px solid var(--code-border) !important;
 }
@@ -269,10 +281,23 @@ pre {
 code { font-family: var(--font-mono) !important; }
 
 :not(pre) > code {
-  background: var(--surface-2);
-  padding: 2px 7px;
+  background: var(--code-bg);
+  padding: 3px 6px;
   border-radius: 5px;
-  font-size: 0.87em;
-  color: var(--accent-2);
+  font-size: 0.88em;
+  color: var(--accent-primary);
   border: 1px solid var(--border);
 }
+
+/* =========================================
+   FOCUS STATES
+   ========================================= */
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--accent-primary), 0 0 8px var(--accent-subtle);
+}
+

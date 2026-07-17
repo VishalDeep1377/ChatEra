@@ -64,8 +64,8 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, isStreamin
                   PreTag="div"
                   customStyle={{
                     margin: 0,
-                    borderRadius: '0 0 10px 10px',
-                    background: '#1e1e1e',
+                    borderRadius: '0 0 var(--radius-md) var(--radius-md)',
+                    background: 'var(--code-bg)',
                     fontSize: '13px',
                     padding: '16px',
                   }}

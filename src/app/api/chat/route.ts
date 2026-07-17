@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/mongoose";
 import { Chat } from "@/models/Chat";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY!);
 
@@ -61,6 +62,16 @@ export async function POST(req: NextRequest) {
 
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // --- Rate limiting: 30 messages per minute per user ---
+  const rateCheck = checkRateLimit(session.user.id);
+  if (!rateCheck.allowed) {
+    const seconds = Math.ceil(rateCheck.resetInMs / 1000);
+    return NextResponse.json(
+      { error: `Too many messages. Please wait ${seconds} seconds before sending again.` },
+      { status: 429 }
+    );
   }
 
   const { messages, chatId, model: requestedModel, systemPrompt, image, projectId } = await req.json();

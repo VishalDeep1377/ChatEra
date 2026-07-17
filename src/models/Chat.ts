@@ -16,5 +16,8 @@ const ChatSchema = new Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 
+// Full-text search index on title and message content
+ChatSchema.index({ title: "text", "messages.content": "text" });
+
 export const Chat = models.Chat || model("Chat", ChatSchema);
 export const Message = models.Message || model("Message", MessageSchema);

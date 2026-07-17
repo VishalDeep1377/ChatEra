@@ -1,5 +1,5 @@
 /* ===================================================
-   SIDEBAR — ChatEra Premium
+   SIDEBAR — ChatEra Warm Minimalist Redesign
    =================================================== */
 
 /* ---- Shell ---- */
@@ -15,21 +15,6 @@
   position: relative;
   transition: transform var(--transition-base), width var(--transition-base), opacity var(--transition-base);
   z-index: 40;
-}
-
-/* Subtle gradient right-edge glow */
-.sidebar::after {
-  content: '';
-  position: absolute;
-  top: 0; right: 0; bottom: 0;
-  width: 1px;
-  background: linear-gradient(
-    to bottom, transparent,
-    rgba(124,58,237,0.35) 30%,
-    rgba(124,58,237,0.35) 70%,
-    transparent
-  );
-  pointer-events: none;
 }
 
 /* ---- Logo Header ---- */
@@ -49,28 +34,27 @@
 }
 
 .logoMark {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
-  background: var(--accent-gradient);
+  background: var(--accent-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 800;
-  color: white;
   flex-shrink: 0;
-  box-shadow: 0 0 14px rgba(124,58,237,0.5);
+  transition: all var(--transition-base);
+}
+
+[data-theme='light'] .logoMark {
+  background: var(--accent-subtle);
+  border: 1.5px solid var(--accent-primary);
 }
 
 .logoText {
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 /* ---- Top: New Chat + Search ---- */
@@ -87,10 +71,10 @@
   padding: 9px 14px;
   border-radius: var(--radius-md);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
   cursor: pointer;
   font-family: var(--font-sans);
   transition: all var(--transition-base);
@@ -98,22 +82,26 @@
 }
 
 .newChat:hover {
-  background: var(--accent-subtle);
-  border-color: var(--border-accent);
-  box-shadow: var(--accent-glow);
+  background: var(--bg-hover);
+  border-color: var(--text-secondary);
 }
 
 .newChatIcon {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: var(--accent-gradient);
+  background: var(--accent-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--accent);
   flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(124,58,237,0.4);
 }
+
+.newChatIcon svg {
+  stroke: var(--accent) !important;
+}
+
 
 /* ---- Search ---- */
 .searchContainer {
@@ -123,7 +111,7 @@
 
 .searchInput {
   width: 100%;
-  background: var(--glass-bg);
+  background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 7px 28px 7px 32px;
@@ -135,8 +123,7 @@
 .searchInput::placeholder { color: var(--text-tertiary); }
 .searchInput:focus {
   border-color: var(--border-accent);
-  background: rgba(124,58,237,0.06);
-  box-shadow: 0 0 0 1px rgba(124,58,237,0.2);
+  background: var(--bg-elevated);
 }
 
 .searchIcon {
@@ -158,7 +145,21 @@
   border-radius: 4px;
   transition: all var(--transition-fast);
 }
-.searchClear:hover { color: var(--text-primary); background: var(--surface-2); }
+.searchClear:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+.searchSpinner {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: sidebarSpin 0.7s linear infinite;
+}
+@keyframes sidebarSpin { to { transform: translateY(-50%) rotate(360deg); } }
 
 /* ---- Scroll Area ---- */
 .scrollArea {
@@ -168,7 +169,7 @@
   padding: 4px 8px 8px;
 }
 
-/* ---- Nav Entries (Connectors, All Chats) ---- */
+/* ---- Nav Entries ---- */
 .navEntry {
   display: flex;
   align-items: center;
@@ -189,15 +190,14 @@
 }
 
 .navEntry:hover {
-  background: var(--glass-hover);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .navEntryActive {
-  background: rgba(124,58,237,0.12) !important;
+  background: var(--accent-subtle) !important;
   color: var(--text-primary) !important;
-  font-weight: 600;
-  border: 1px solid rgba(124,58,237,0.2);
+  font-weight: 500;
 }
 
 .navEntryConnected { color: var(--text-primary) !important; }
@@ -209,13 +209,12 @@
   border-radius: 50%;
   background: var(--success);
   flex-shrink: 0;
-  box-shadow: 0 0 8px rgba(34,197,94,0.6);
 }
 
 .navBadge {
   margin-left: auto;
   font-size: 11px;
-  background: var(--surface-2);
+  background: var(--bg-input);
   color: var(--text-tertiary);
   border-radius: var(--radius-full);
   padding: 1px 7px;
@@ -223,7 +222,7 @@
   font-weight: 500;
 }
 
-/* ---- Section Header (PROJECTS row) ---- */
+/* ---- Section Header ---- */
 .sectionHeader {
   display: flex;
   align-items: center;
@@ -236,9 +235,9 @@
   align-items: center;
   gap: 5px;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   color: var(--text-tertiary);
   background: none;
   border: none;
@@ -248,36 +247,24 @@
 }
 .sectionTitle:hover { color: var(--text-secondary); }
 
-.sectionAction {
+.sectionAddBtn {
   padding: 4px 6px;
   border-radius: 6px;
   color: var(--text-tertiary);
   transition: all var(--transition-fast);
 }
+
 /* ---- New Project Form ---- */
-.createProjectForm {
+.createProject {
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   margin-bottom: 4px;
 }
-
-.createProjectInput {
-  background: var(--surface-1);
-  border: 1px solid var(--border-input);
-  border-radius: var(--radius-sm);
-  padding: 7px 10px;
-  font-size: 13px;
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  transition: border-color var(--transition-base);
-}
-.createProjectInput::placeholder { color: var(--text-tertiary); }
-.createProjectInput:focus { border-color: var(--border-accent); }
 
 .colorPicker {
   display: flex;
@@ -285,50 +272,54 @@
   flex-wrap: wrap;
 }
 
-.colorSwatch {
-  width: 16px;
-  height: 16px;
+.colorDot {
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   transition: transform var(--transition-fast), border-color var(--transition-fast);
   flex-shrink: 0;
 }
-.colorSwatch:hover { transform: scale(1.15); }
-.colorSwatchActive { border-color: white !important; transform: scale(1.15); }
+.colorDot:hover { transform: scale(1.15); }
+.colorDotActive { border-color: var(--text-primary) !important; transform: scale(1.15); }
 
-.createProjectActions {
+.createProjectInput {
   display: flex;
+  align-items: center;
   gap: 6px;
-}
-
-.createBtn {
-  flex: 1;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-gradient);
-  color: white;
-  font-size: 12.5px;
-  font-weight: 600;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  border: none;
-  transition: opacity var(--transition-fast);
-}
-.createBtn:hover { opacity: 0.9; }
-
-.cancelBtn {
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  color: var(--text-tertiary);
-  font-size: 12.5px;
-  font-family: var(--font-sans);
-  cursor: pointer;
+  background: var(--bg-input);
   border: 1px solid var(--border);
-  background: none;
-  transition: all var(--transition-fast);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  transition: border-color var(--transition-base);
 }
-.cancelBtn:hover { color: var(--text-primary); background: var(--glass-hover); }
+.createProjectInput:focus-within {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-input);
+}
+
+.inlineInput {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+}
+.inlineInput:focus {
+  box-shadow: none !important;
+}
+.inlineInput::placeholder { color: var(--text-tertiary); }
+
+.inlineConfirm {
+  color: var(--success);
+  cursor: pointer;
+}
+.inlineCancel {
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.inlineCancel:hover { color: var(--error); }
 
 /* ---- Empty Projects state ---- */
 .emptyProjects {
@@ -343,7 +334,7 @@
 }
 
 .createProjectLink {
-  color: var(--accent-2);
+  color: var(--accent);
   font-size: 12.5px;
   cursor: pointer;
   border: none;
@@ -361,9 +352,9 @@
   transition: background var(--transition-fast);
   position: relative;
 }
-.projectEntry:hover { background: var(--glass-hover); }
-.projectEntry.activeProject {
-  background: rgba(124,58,237,0.10);
+.projectEntry:hover { background: var(--bg-hover); }
+.projectEntryActive {
+  background: var(--accent-subtle) !important;
 }
 
 .projectEntryHeader {
@@ -374,7 +365,7 @@
   min-width: 0;
 }
 
-.projectIcon { color: var(--accent-2); flex-shrink: 0; }
+.projectIcon { color: var(--accent); flex-shrink: 0; }
 
 .projectName {
   flex: 1;
@@ -385,9 +376,9 @@
   text-overflow: ellipsis;
   font-weight: 500;
 }
-.projectEntry.activeProject .projectName {
+.projectEntryActive .projectName {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .projectChevron {
@@ -414,11 +405,11 @@
   color: var(--text-tertiary);
   transition: all var(--transition-fast);
 }
-.projectActionBtn:hover { color: var(--text-primary); background: var(--surface-2); }
+.projectActionBtn:hover { color: var(--text-primary); background: var(--bg-hover); }
 
 .renameProjectInput {
   flex: 1;
-  background: var(--surface-2);
+  background: var(--bg-input);
   border: 1px solid var(--border-accent);
   border-radius: var(--radius-sm);
   padding: 3px 8px;
@@ -429,19 +420,16 @@
 
 .projectChats { padding: 0 0 4px 18px; }
 
-
 /* ---- Chat History section ---- */
-
-
 .sectionLabel {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 10px 4px;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.05em;
   color: var(--text-tertiary);
 }
 
@@ -459,17 +447,16 @@
   border-radius: 4px;
   transition: all var(--transition-fast);
 }
-.clearProject:hover { color: var(--text-primary); background: var(--glass-hover); }
+.clearProject:hover { color: var(--text-primary); background: var(--bg-hover); }
 
 .chatHistory { margin-top: 2px; }
-
 .historyGroup { margin-bottom: 4px; }
 
 .historyLabel {
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.05em;
   color: var(--text-tertiary);
   padding: 6px 10px 3px;
 }
@@ -481,7 +468,7 @@
   margin-bottom: 1px;
   transition: background var(--transition-fast);
 }
-.chatItem:hover { background: var(--glass-hover); }
+.chatItem:hover { background: var(--bg-hover); }
 
 .chatLink {
   display: flex;
@@ -495,7 +482,11 @@
 }
 
 .chatLink.active {
-  background: rgba(124,58,237,0.12);
+  background: var(--accent-subtle);
+  box-shadow: inset 0 0 0 1px rgba(217, 121, 63, 0.15);
+}
+[data-theme='light'] .chatLink.active {
+  box-shadow: inset 0 0 0 1px rgba(193, 101, 47, 0.1);
 }
 .chatLink.active::before {
   content: '';
@@ -503,7 +494,7 @@
   left: 0;
   top: 20%; bottom: 20%;
   width: 2px;
-  background: var(--accent-gradient);
+  background: var(--accent);
   border-radius: var(--radius-full);
 }
 
@@ -511,7 +502,7 @@
   color: var(--text-tertiary);
   flex-shrink: 0;
 }
-.chatLink.active .chatIcon { color: var(--accent-2); }
+.chatLink.active .chatIcon { color: var(--accent); }
 
 .chatTitle {
   flex: 1;
@@ -534,7 +525,7 @@
 }
 .chatItem:hover .chatMenuBtn,
 .chatLink.active .chatMenuBtn { opacity: 1; }
-.chatMenuBtn:hover { background: var(--surface-2); color: var(--text-primary); }
+.chatMenuBtn:hover { background: var(--bg-hover); color: var(--text-primary); }
 
 /* ---- Chat context menu ---- */
 .chatMenu {
@@ -542,7 +533,7 @@
   top: calc(100% + 2px);
   right: 4px;
   left: 4px;
-  background: var(--surface-1);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -572,31 +563,30 @@
   background: none;
   cursor: pointer;
 }
-.chatMenuItem:hover { background: var(--glass-hover); color: var(--text-primary); }
+.chatMenuItem:hover { background: var(--bg-hover); color: var(--text-primary); }
 .chatMenuItem.danger { color: var(--error); }
-.chatMenuItem.danger:hover { background: rgba(244,63,94,0.08); }
+.chatMenuItem.danger:hover { background: rgba(179, 69, 44, 0.08); }
 
 .chatMenuDivider { height: 1px; background: var(--border); margin: 2px 0; }
 .chatMenuLabel {
   padding: 5px 12px 3px;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   color: var(--text-tertiary);
 }
 
 /* ---- Rename Input ---- */
 .renameInput {
   flex: 1;
-  background: var(--surface-2);
+  background: var(--bg-input);
   border: 1px solid var(--border-accent);
   border-radius: var(--radius-sm);
   padding: 3px 8px;
   font-size: 13px;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  box-shadow: 0 0 0 1px rgba(124,58,237,0.2);
 }
 
 .chatActionBtn {
@@ -606,11 +596,11 @@
   transition: all var(--transition-fast);
   flex-shrink: 0;
 }
-.chatActionBtn:hover { color: var(--text-primary); background: var(--surface-2); }
+.chatActionBtn:hover { color: var(--text-primary); background: var(--bg-hover); }
 
 /* ---- Empty chat state ---- */
 .emptyChats {
-  padding: 10px 10px;
+  padding: 10px;
   font-size: 12.5px;
   color: var(--text-tertiary);
   font-style: italic;
@@ -621,7 +611,6 @@
   padding: 10px;
   border-top: 1px solid var(--border);
   flex-shrink: 0;
-  background: linear-gradient(to top, rgba(124,58,237,0.05), transparent);
   position: relative;
 }
 
@@ -637,8 +626,8 @@
   width: 100%;
   padding: 8px 10px;
   border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
   cursor: pointer;
   font-family: var(--font-sans);
   transition: all var(--transition-base);
@@ -647,9 +636,8 @@
 
 .userProfile:hover,
 .userProfileActive {
-  background: var(--glass-hover);
-  border-color: rgba(124,58,237,0.3);
-  box-shadow: 0 0 20px rgba(124,58,237,0.1);
+  background: var(--bg-hover);
+  border-color: var(--text-secondary);
 }
 
 /* User Avatar */
@@ -662,11 +650,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-gradient);
-  box-shadow: 0 0 12px rgba(124,58,237,0.4);
+  background: var(--accent-subtle);
   font-size: 13px;
-  font-weight: 700;
-  color: white;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .userAvatar img {
@@ -683,7 +670,7 @@
 
 .userName {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -711,13 +698,13 @@
   bottom: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: var(--surface-1);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-lg), 0 0 30px rgba(0,0,0,0.5);
+  box-shadow: var(--shadow-lg);
   z-index: 100;
-  animation: menuUp 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: menuUp 0.15s ease-out;
 }
 
 @keyframes menuUp {
@@ -743,11 +730,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-gradient);
+  background: var(--accent-subtle);
   font-size: 13px;
-  font-weight: 700;
-  color: white;
-  box-shadow: 0 0 10px rgba(124,58,237,0.35);
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .userMenuAvatar img {
@@ -759,7 +745,7 @@
 
 .userMenuName {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -789,20 +775,19 @@
   transition: all var(--transition-fast);
 }
 .userMenuItem:hover {
-  background: var(--glass-hover);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .userMenuItemDanger { color: var(--error) !important; }
-.userMenuItemDanger:hover { background: rgba(244,63,94,0.08) !important; }
+.userMenuItemDanger:hover { background: rgba(179, 69, 44, 0.08) !important; }
 
-/* ---- Responsive & Toggle Styles ---- */
-
+/* ---- Mobile & Overlay Styles ---- */
 .sidebarOverlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(2px);
   z-index: 35;
   opacity: 0;
   animation: fadeIn 0.3s forwards;
@@ -828,7 +813,7 @@
 }
 
 .mobileCloseBtn:hover {
-  background: var(--surface-2);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
@@ -845,29 +830,14 @@
   justify-content: center;
 }
 .desktopToggleBtn:hover {
-  background: var(--surface-2);
+  background: var(--bg-hover);
   color: var(--text-primary);
-}
-
-/* Base structural adjustments for logo header */
-.logoHeader {
-  padding: 16px 14px 10px;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.logoTitleBlock {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 /* Desktop Mini Sidebar Mode */
 @media (min-width: 769px) {
   .sidebarClosed {
-    width: 68px; /* Slightly wider than 60 just to give padding */
+    width: 68px;
   }
   
   .sidebarClosed .logoTitleBlock,
@@ -911,7 +881,7 @@
     border: 1px solid transparent;
   }
   .sidebarClosed .searchContainer:hover {
-    background: var(--glass-hover);
+    background: var(--bg-hover);
     border-color: var(--border);
   }
   .sidebarClosed .searchIcon {
@@ -972,4 +942,3 @@
     padding-right: 48px;
   }
 }
-

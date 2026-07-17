@@ -1,20 +1,20 @@
 .page {
-  --background: #fafafa;
-  --foreground: #fff;
+  --background: #FAF9F5;
+  --foreground: #FAF9F5;
 
-  --text-primary: #000;
-  --text-secondary: #666;
+  --text-primary: #2D2A26;
+  --text-secondary: #6B6862;
 
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
+  --button-primary-hover: #F0EEE6;
+  --button-secondary-hover: #F0EEE6;
+  --button-secondary-border: #E5E2D9;
 
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-geist-sans);
+  font-family: var(--font-sans);
   background-color: var(--background);
 }
 
@@ -76,7 +76,7 @@
   align-items: center;
   height: 40px;
   padding: 0 16px;
-  border-radius: 128px;
+  border-radius: var(--radius-full);
   border: 1px solid transparent;
   transition: 0.2s;
   cursor: pointer;
@@ -129,14 +129,14 @@ a.secondary {
   }
 
   .page {
-    --background: #000;
-    --foreground: #000;
+    --background: #1A1915;
+    --foreground: #1A1915;
 
-    --text-primary: #ededed;
-    --text-secondary: #999;
+    --text-primary: #EDEAE3;
+    --text-secondary: #9C988E;
 
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
+    --button-primary-hover: #242320;
+    --button-secondary-hover: #242320;
+    --button-secondary-border: #3A382F;
   }
 }
