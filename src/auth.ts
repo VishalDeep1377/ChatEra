@@ -60,6 +60,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (!response.ok) {
           const errText = await response.text();
+          console.error("Resend API Error response:", errText);
           throw new Error(`Resend HTTPS API error: ${errText}`);
         }
       },
