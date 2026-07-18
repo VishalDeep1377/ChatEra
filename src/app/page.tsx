@@ -54,6 +54,30 @@ export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  // ---- Local profile state (updates instantly without waiting for session refresh) ----
+  const [displayName, setDisplayName] = useState<string>('');
+  const [nickname, setNickname] = useState<string>('');
+
+  // Hydrate profile state from session once it loads, and from localStorage for nickname
+  useEffect(() => {
+    if (session?.user) {
+      setDisplayName(session.user.name || session.user.email?.split('@')[0] || '');
+      const saved = typeof window !== 'undefined' ? localStorage.getItem('ce_nickname') : null;
+      setNickname(saved || session.user.name?.split(' ')[0] || '');
+    }
+  }, [session]);
+
+  // Callback called by SettingsModal when the user saves their profile
+  const handleProfileUpdate = (updates: { displayName?: string; nickname?: string; systemPrompt?: string }) => {
+    if (updates.displayName) setDisplayName(updates.displayName);
+    if (updates.nickname !== undefined) {
+      setNickname(updates.nickname);
+      localStorage.setItem('ce_nickname', updates.nickname);
+    }
+    if (updates.systemPrompt !== undefined) setSystemPrompt(updates.systemPrompt);
+  };
+
+
   useEffect(() => {
     const handleResize = () => setIsSidebarOpen(window.innerWidth > 768);
     handleResize();
@@ -297,7 +321,7 @@ export default function Home() {
           onOpenConnectors={() => setConnectorsOpen(true)}
           onOpenApps={() => setAppsOpen(true)}
           connectorActive={!!connectorContext}
-          user={session.user}
+          user={{ ...session.user, name: displayName || session.user?.name }}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
           onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
@@ -310,7 +334,7 @@ export default function Home() {
             onRegenerate={handleRegenerate}
             isLoading={isLoading}
             isStreaming={isStreaming}
-            userName={session.user?.name || undefined}
+            userName={nickname || displayName || session.user?.name || undefined}
             onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
           />
         </div>
@@ -321,7 +345,8 @@ export default function Home() {
         onClose={() => setSettingsOpen(false)}
         initialSystemPrompt={systemPrompt}
         onSave={(prompt) => { setSystemPrompt(prompt); setSettingsOpen(false); }}
-        user={session.user}
+        onProfileUpdate={handleProfileUpdate}
+        user={{ ...session.user, name: displayName || session.user?.name }}
       />
 
       <ConnectorsModal

@@ -13,6 +13,7 @@ interface SettingsModalProps {
   onClose: () => void;
   initialSystemPrompt?: string;
   onSave: (systemPrompt: string) => void;
+  onProfileUpdate?: (updates: { displayName?: string; nickname?: string; systemPrompt?: string }) => void;
   user?: { name?: string | null; email?: string | null; image?: string | null };
 }
 
@@ -64,7 +65,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
 ];
 
 const SettingsModal: React.FC<SettingsModalProps> = ({
-  isOpen, onClose, initialSystemPrompt, onSave, user,
+  isOpen, onClose, initialSystemPrompt, onSave, onProfileUpdate, user,
 }) => {
   const [tab, setTab]                   = useState<Tab>('profile');
   const [systemPrompt, setSystemPrompt] = useState(initialSystemPrompt || DEFAULT_PROMPT);
@@ -161,10 +162,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     localStorage.setItem('ce_nickname', nickname);
     localStorage.setItem('ce_work', work);
     localStorage.setItem('ce_instructions', instructions);
-    // Also update system prompt with instructions
-    if (instructions.trim()) {
-      onSave(instructions);
-    }
+    // Propagate changes immediately to parent (page.tsx)
+    onProfileUpdate?.({
+      nickname,
+      systemPrompt: instructions.trim() ? instructions : undefined,
+    });
+    if (instructions.trim()) onSave(instructions);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -178,7 +181,13 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: newName.trim() }),
       });
-      if (res.ok) { await update(); setDisplayName(newName.trim()); }
+      if (res.ok) {
+        await update();
+        const saved = newName.trim();
+        setDisplayName(saved);
+        // Propagate immediately so sidebar + greeting update
+        onProfileUpdate?.({ displayName: saved });
+      }
     } catch (e) { console.error(e); }
     finally { setIsSavingName(false); setIsEditingName(false); }
   };
@@ -529,7 +538,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                   />
                   <div style={{ display: 'flex', gap: 8, alignSelf: 'flex-end' }}>
                     <button className={styles.cancelBtn} onClick={() => setSystemPrompt(DEFAULT_PROMPT)}>Reset</button>
-                    <button className={`${styles.saveBtn} ${saved ? styles.saved : ''}`} onClick={() => { onSave(systemPrompt); setSaved(true); setTimeout(() => setSaved(false), 2000); }}>
+                    <button className={`${styles.saveBtn} ${saved ? styles.saved : ''}`} onClick={() => { onSave(systemPrompt); onProfileUpdate?.({ systemPrompt }); setSaved(true); setTimeout(() => setSaved(false), 2000); }}>
                       {saved ? 'Saved!' : 'Save'}
                     </button>
                   </div>
