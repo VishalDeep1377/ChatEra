@@ -1,12 +1,12 @@
 'use client';
-// Force Turbopack rebuild
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import styles from './ChatWindow.module.css';
 import MarkdownRenderer from './MarkdownRenderer';
 import {
   ArrowUp, Plus, Square, Copy, RefreshCw, ThumbsUp, ThumbsDown,
-  Check, Sparkles, Menu, X, Download
+  Check, Sparkles, Menu, X, Download, FileText, Image, FileSpreadsheet,
+  LayoutTemplate, ChevronRight
 } from 'lucide-react';
 
 interface Message {
@@ -17,7 +17,7 @@ interface Message {
 
 interface ChatWindowProps {
   messages: Message[];
-  onSendMessage: (content: string, image?: string, model?: string) => void;
+  onSendMessage: (content: string, image?: string, model?: string, pdfUri?: string, pdfMimeType?: string, fileContext?: string) => void;
   onRegenerate: () => void;
   isLoading: boolean;
   isStreaming?: boolean;
@@ -33,6 +33,17 @@ const MODELS = [
   { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro 🧠' },
 ];
 
+const TEMPLATES = [
+  { icon: '✍️', label: 'Blog Post', prompt: 'Write a compelling, SEO-friendly blog post about: ' },
+  { icon: '📧', label: 'Email Draft', prompt: 'Write a professional email for the following situation: ' },
+  { icon: '🔍', label: 'Code Review', prompt: 'Review this code for bugs, performance and best practices:\n\n```\n\n```' },
+  { icon: '📋', label: 'Summary', prompt: 'Summarize the following text in clear bullet points:\n\n' },
+  { icon: '💡', label: 'Brainstorm', prompt: 'Give me 10 creative ideas for: ' },
+  { icon: '🐛', label: 'Debug Help', prompt: 'Help me debug this error:\n\n```\n\n```\n\nContext: ' },
+  { icon: '📊', label: 'Data Analysis', prompt: 'Analyze this data and give me key insights:\n\n' },
+  { icon: '📝', label: 'Meeting Notes', prompt: 'Turn these rough meeting notes into a clear, structured summary:\n\n' },
+];
+
 function getGreeting(name?: string) {
   const hour = new Date().getHours();
   const time = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
@@ -42,10 +53,28 @@ function getGreeting(name?: string) {
 
 const QUICK_PROMPTS = [
   { label: '✍️ Write', prompt: 'Help me write a compelling introduction for a blog post about ' },
-  { label: '📖 Explain', prompt: 'Explain this concept to me like I\'m a beginner: ' },
+  { label: '📖 Explain', prompt: "Explain this concept to me like I'm a beginner: " },
   { label: '💻 Code', prompt: 'Write a clean, well-commented function in Python that ' },
   { label: '🧠 Brainstorm', prompt: 'Give me 10 creative ideas for ' },
 ];
+
+type AttachedFile = {
+  type: 'image';
+  data: string;
+  previewUrl: string;
+  name: string;
+} | {
+  type: 'pdf';
+  fileUri: string;
+  mimeType: string;
+  name: string;
+  size: number;
+} | {
+  type: 'text';
+  content: string;
+  name: string;
+  size: number;
+};
 
 const ChatWindow: React.FC<ChatWindowProps> = ({
   messages,
@@ -59,33 +88,43 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const [input, setInput] = useState('');
   const [model, setModel] = useState(MODELS[0].value);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [imageData, setImageData] = useState<string | null>(null);
-  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
+  const [plusMenuOpen, setPlusMenuOpen] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [attachedFile, setAttachedFile] = useState<AttachedFile | null>(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+
   const recognitionRef = useRef<any>(null);
   const speechStartInputRef = useRef<string>('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+  const textInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const isNearBottomRef = useRef(true);
+  const plusMenuRef = useRef<HTMLDivElement>(null);
 
-  // Sync input value to a ref for speech recognition to avoid re-creating the callback on every character
   const inputRef = useRef(input);
-  useEffect(() => {
-    inputRef.current = input;
-  }, [input]);
+  useEffect(() => { inputRef.current = input; }, [input]);
 
-  // Clean up speech recognition on component unmount
+  // Close plus menu on outside click
   useEffect(() => {
-    return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.abort();
+    const handler = (e: MouseEvent) => {
+      if (plusMenuRef.current && !plusMenuRef.current.contains(e.target as Node)) {
+        setPlusMenuOpen(false);
+        setShowTemplates(false);
       }
     };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Auto-resize textarea
+  useEffect(() => {
+    return () => { if (recognitionRef.current) recognitionRef.current.abort(); };
+  }, []);
+
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -93,7 +132,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   }, [input]);
 
-  // Smart scroll - only scroll if near bottom
   const handleScroll = useCallback(() => {
     if (!listRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = listRef.current;
@@ -101,28 +139,40 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   }, []);
 
   useEffect(() => {
-    if (isNearBottomRef.current) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (isNearBottomRef.current) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     const trimmed = input.trim();
-    if ((!trimmed && !imageData) || isLoading) return;
-    onSendMessage(trimmed, imageData || undefined, model);
+    if ((!trimmed && !attachedFile) || isLoading) return;
+
+    let pdfUri: string | undefined;
+    let pdfMimeType: string | undefined;
+    let fileContext: string | undefined;
+    let imageData: string | undefined;
+
+    if (attachedFile) {
+      if (attachedFile.type === 'image') {
+        imageData = attachedFile.data;
+      } else if (attachedFile.type === 'pdf') {
+        pdfUri = attachedFile.fileUri;
+        pdfMimeType = attachedFile.mimeType;
+      } else if (attachedFile.type === 'text') {
+        fileContext = attachedFile.content;
+      }
+    }
+
+    onSendMessage(trimmed, imageData, model, pdfUri, pdfMimeType, fileContext);
     setInput('');
-    setImageData(null);
-    setImagePreviewUrl(null);
+    setAttachedFile(null);
+    setUploadError('');
     isNearBottomRef.current = true;
     setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
-    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
   };
 
   const handleCopyMessage = async (content: string, index: number) => {
@@ -131,43 +181,78 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
+  // Image upload handler
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result as string;
-      setImagePreviewUrl(result);
-      // Strip the data URI prefix for the API
-      setImageData(result.split(',')[1]);
+      setAttachedFile({ type: 'image', data: result.split(',')[1], previewUrl: result, name: file.name });
+      setUploadError('');
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+    setPlusMenuOpen(false);
+  };
+
+  // PDF / text file upload handler
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, fileType: 'pdf' | 'text') => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    setPlusMenuOpen(false);
+    setUploadingFile(true);
+    setUploadError('');
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/upload-pdf', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+      if (data.type === 'pdf') {
+        setAttachedFile({ type: 'pdf', fileUri: data.fileUri, mimeType: data.mimeType, name: data.name, size: data.size });
+      } else {
+        setAttachedFile({ type: 'text', content: data.content, name: data.name, size: data.size });
+      }
+    } catch (err: any) {
+      setUploadError(err.message || 'Upload failed. Please try again.');
+    } finally {
+      setUploadingFile(false);
+    }
+  };
+
+  const handleTemplateSelect = (prompt: string) => {
+    setInput(prompt);
+    setShowTemplates(false);
+    setPlusMenuOpen(false);
+    textareaRef.current?.focus();
+  };
+
+  const quickPromptClick = (prompt: string) => {
+    setInput(prompt);
+    textareaRef.current?.focus();
   };
 
   const toggleListening = useCallback(() => {
     if (isListening) {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
+      if (recognitionRef.current) recognitionRef.current.stop();
       setIsListening(false);
       return;
     }
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert('Your browser does not support Speech Recognition.');
-      return;
-    }
+    if (!SpeechRecognition) { alert('Your browser does not support Speech Recognition.'); return; }
 
     const recognition = new SpeechRecognition();
-    
-    // Check if device is mobile. Continuous mode can fail or freeze on mobile browsers.
     const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     recognition.continuous = !isMobile;
     recognition.interimResults = true;
     recognition.lang = typeof navigator !== 'undefined' ? (navigator.language || 'en-US') : 'en-US';
-
     speechStartInputRef.current = inputRef.current;
 
     recognition.onresult = (event: any) => {
@@ -175,55 +260,39 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       let interimTranscript = '';
       for (let i = 0; i < event.results.length; ++i) {
         const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript;
-        } else {
-          interimTranscript += transcript;
-        }
+        if (event.results[i].isFinal) finalTranscript += transcript;
+        else interimTranscript += transcript;
       }
-      
       const currentSpeechText = (finalTranscript + interimTranscript).trim();
       const baseText = speechStartInputRef.current;
       setInput(baseText ? `${baseText} ${currentSpeechText}` : currentSpeechText);
     };
 
     recognition.onerror = (event: any) => {
-      console.error('Speech recognition error event:', event);
       setIsListening(false);
-      
+      if (event.error === 'aborted') return;
       let message = 'An error occurred during speech recognition.';
-      if (event.error === 'not-allowed') {
-        message = 'Microphone access denied. Please enable microphone permission in your browser/device settings.';
-      } else if (event.error === 'network') {
-        message = 'Network error. Speech recognition requires an active internet connection.';
-      } else if (event.error === 'no-speech') {
-        message = 'No speech detected. Please speak closer to your microphone.';
-      } else if (event.error === 'service-not-allowed') {
-        message = 'Speech recognition service not allowed on this browser/insecure context.';
-      } else if (event.error === 'aborted') {
-        return; // Don't show alert if it was aborted by the user
-      }
+      if (event.error === 'not-allowed') message = 'Microphone access denied.';
+      else if (event.error === 'network') message = 'Network error during speech recognition.';
+      else if (event.error === 'no-speech') message = 'No speech detected.';
       alert(message);
     };
 
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
+    recognition.onend = () => setIsListening(false);
     recognitionRef.current = recognition;
+
     try {
       recognition.start();
       setIsListening(true);
     } catch (e) {
-      console.error('Speech recognition start failed:', e);
       setIsListening(false);
-      alert('Failed to start speech recognition: ' + e);
     }
   }, [isListening]);
 
-  const quickPromptClick = (prompt: string) => {
-    setInput(prompt);
-    textareaRef.current?.focus();
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1048576).toFixed(1)} MB`;
   };
 
   return (
@@ -246,11 +315,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           </div>
           <div className={styles.quickActions}>
             {QUICK_PROMPTS.map(({ label, prompt }) => (
-              <button
-                key={label}
-                className={styles.actionBtn}
-                onClick={() => quickPromptClick(prompt)}
-              >
+              <button key={label} className={styles.actionBtn} onClick={() => quickPromptClick(prompt)}>
                 {label}
               </button>
             ))}
@@ -264,13 +329,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               className={`${styles.messageWrapper} ${msg.role === 'user' ? styles.user : styles.assistant}`}
             >
               {msg.role === 'assistant' && (
-                <div className={styles.aiAvatar}>
-                  <Sparkles size={15} />
-                </div>
+                <div className={styles.aiAvatar}><Sparkles size={15} /></div>
               )}
 
               <div className={msg.role === 'user' ? styles.userBubble : styles.assistantContent}>
-                {/* Image preview (if user sent image) */}
                 {msg.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -282,16 +344,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
                 {msg.role === 'assistant' ? (
                   <div className={styles.assistantCard}>
-                    <MarkdownRenderer
-                      content={msg.content}
-                      isStreaming={isStreaming && index === messages.length - 1}
-                    />
+                    <MarkdownRenderer content={msg.content} isStreaming={isStreaming && index === messages.length - 1} />
                   </div>
                 ) : (
                   <span>{msg.content}</span>
                 )}
 
-                {/* Message actions */}
                 {msg.role === 'assistant' && (
                   <div className={styles.messageActions}>
                     <button
@@ -323,20 +381,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                       <Download size={14} />
                     </button>
                     {index === messages.length - 1 && !isLoading && (
-                      <button
-                        className={styles.actionIconBtn}
-                        onClick={onRegenerate}
-                        title="Regenerate"
-                      >
+                      <button className={styles.actionIconBtn} onClick={onRegenerate} title="Regenerate">
                         <RefreshCw size={14} />
                       </button>
                     )}
-                    <button className={styles.actionIconBtn} title="Good response">
-                      <ThumbsUp size={14} />
-                    </button>
-                    <button className={styles.actionIconBtn} title="Bad response">
-                      <ThumbsDown size={14} />
-                    </button>
+                    <button className={styles.actionIconBtn} title="Good response"><ThumbsUp size={14} /></button>
+                    <button className={styles.actionIconBtn} title="Bad response"><ThumbsDown size={14} /></button>
                   </div>
                 )}
               </div>
@@ -352,46 +402,129 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           <form onSubmit={handleSubmit}>
             <div className={styles.inputContainer}>
               <div className={styles.inputLeft}>
-                {/* Image preview */}
-                {imagePreviewUrl && (
-                  <div className={styles.imagePreview}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imagePreviewUrl} alt="Preview" className={styles.previewImg} />
-                    <button
-                      type="button"
-                      className={styles.removeImg}
-                      onClick={() => { setImageData(null); setImagePreviewUrl(null); }}
-                    >
-                      <X size={10} />
-                    </button>
+
+                {/* Attached File Preview */}
+                {attachedFile && (
+                  <div className={styles.filePreviewRow}>
+                    {attachedFile.type === 'image' ? (
+                      <div className={styles.imagePreview}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={attachedFile.previewUrl} alt="Preview" className={styles.previewImg} />
+                        <button type="button" className={styles.removeImg} onClick={() => setAttachedFile(null)}>
+                          <X size={10} />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className={styles.fileChip}>
+                        <span className={styles.fileChipIcon}>
+                          {attachedFile.type === 'pdf' ? '📄' : '📃'}
+                        </span>
+                        <span className={styles.fileChipName}>{attachedFile.name}</span>
+                        <span className={styles.fileChipSize}>{formatFileSize(attachedFile.size)}</span>
+                        <button type="button" className={styles.fileChipRemove} onClick={() => setAttachedFile(null)}>
+                          <X size={10} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
+
+                {/* Upload Error */}
+                {uploadError && (
+                  <div className={styles.uploadError}>⚠️ {uploadError}</div>
+                )}
+
+                {/* Uploading state */}
+                {uploadingFile && (
+                  <div className={styles.uploadingIndicator}>
+                    <span className={styles.uploadSpinner} />
+                    Uploading file...
+                  </div>
+                )}
+
                 <textarea
                   ref={textareaRef}
                   className={styles.textarea}
-                  placeholder="Message ChatBot..."
+                  placeholder={attachedFile ? `Ask about ${attachedFile.name}...` : "Message ChatEra..."}
                   value={input}
                   onChange={e => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   rows={1}
                   disabled={isLoading && !isStreaming}
                 />
+
                 <div className={styles.inputBottomBar}>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={handleImageUpload}
-                  />
-                  <button
-                    type="button"
-                    className={styles.attachBtn}
-                    onClick={() => fileInputRef.current?.click()}
-                    title="Attach image"
-                  >
-                    <Plus size={18} />
-                  </button>
+                  {/* Hidden file inputs */}
+                  <input ref={imageInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} />
+                  <input ref={pdfInputRef} type="file" accept=".pdf" style={{ display: 'none' }} onChange={(e) => handleFileUpload(e, 'pdf')} />
+                  <input ref={textInputRef} type="file" accept=".txt,.csv,.md" style={{ display: 'none' }} onChange={(e) => handleFileUpload(e, 'text')} />
+
+                  {/* + Menu */}
+                  <div className={styles.plusMenuWrapper} ref={plusMenuRef}>
+                    {plusMenuOpen && !showTemplates && (
+                      <div className={styles.plusMenu}>
+                        <button className={styles.plusMenuItem} onClick={() => { imageInputRef.current?.click(); }}>
+                          <Image size={16} className={styles.plusMenuIcon} />
+                          <div className={styles.plusMenuText}>
+                            <span className={styles.plusMenuLabel}>Add Photo or Image</span>
+                            <span className={styles.plusMenuDesc}>Upload from computer</span>
+                          </div>
+                        </button>
+                        <button className={styles.plusMenuItem} onClick={() => { pdfInputRef.current?.click(); }}>
+                          <FileText size={16} className={styles.plusMenuIcon} />
+                          <div className={styles.plusMenuText}>
+                            <span className={styles.plusMenuLabel}>Upload PDF</span>
+                            <span className={styles.plusMenuDesc}>Ask questions about a document</span>
+                          </div>
+                        </button>
+                        <button className={styles.plusMenuItem} onClick={() => { textInputRef.current?.click(); }}>
+                          <FileSpreadsheet size={16} className={styles.plusMenuIcon} />
+                          <div className={styles.plusMenuText}>
+                            <span className={styles.plusMenuLabel}>Upload CSV / Text</span>
+                            <span className={styles.plusMenuDesc}>Analyze data or text files</span>
+                          </div>
+                        </button>
+                        <div className={styles.plusMenuDivider} />
+                        <button className={styles.plusMenuItem} onClick={() => setShowTemplates(true)}>
+                          <LayoutTemplate size={16} className={styles.plusMenuIcon} />
+                          <div className={styles.plusMenuText}>
+                            <span className={styles.plusMenuLabel}>Use a Template</span>
+                            <span className={styles.plusMenuDesc}>Quick-start with a prompt</span>
+                          </div>
+                          <ChevronRight size={14} className={styles.plusMenuArrow} />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Templates Sub-menu */}
+                    {plusMenuOpen && showTemplates && (
+                      <div className={styles.plusMenu}>
+                        <button className={styles.plusMenuBack} onClick={() => setShowTemplates(false)}>
+                          ← Back
+                        </button>
+                        <div className={styles.plusMenuDivider} />
+                        {TEMPLATES.map((t) => (
+                          <button key={t.label} className={styles.plusMenuItem} onClick={() => handleTemplateSelect(t.prompt)}>
+                            <span style={{ fontSize: 16 }}>{t.icon}</span>
+                            <div className={styles.plusMenuText}>
+                              <span className={styles.plusMenuLabel}>{t.label}</span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      className={`${styles.attachBtn} ${plusMenuOpen ? styles.plusBtnActive : ''}`}
+                      onClick={() => { setPlusMenuOpen(p => !p); setShowTemplates(false); }}
+                      title="More options"
+                    >
+                      <Plus size={18} style={{ transition: 'transform 0.2s', transform: plusMenuOpen ? 'rotate(45deg)' : 'none' }} />
+                    </button>
+                  </div>
+
+                  {/* Voice dictation */}
                   <button
                     type="button"
                     onClick={toggleListening}
@@ -404,15 +537,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
                     )}
                   </button>
+
                   <div className={styles.modelSelector}>
-                    <select
-                      className={styles.modelSelect}
-                      value={model}
-                      onChange={e => setModel(e.target.value)}
-                    >
-                      {MODELS.map(m => (
-                        <option key={m.value} value={m.value}>{m.label}</option>
-                      ))}
+                    <select className={styles.modelSelect} value={model} onChange={e => setModel(e.target.value)}>
+                      {MODELS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
                   </div>
                 </div>
@@ -426,7 +554,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 <button
                   type="submit"
                   className={styles.sendBtn}
-                  disabled={(!input.trim() && !imageData) || isLoading}
+                  disabled={(!input.trim() && !attachedFile) || isLoading}
                   title="Send"
                 >
                   <ArrowUp size={18} />
@@ -435,7 +563,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
           </form>
           <div className={styles.disclaimer}>
-            ChatBot can make mistakes. Consider checking important information.
+            ChatEra can make mistakes. Consider checking important information.
           </div>
         </div>
       </div>

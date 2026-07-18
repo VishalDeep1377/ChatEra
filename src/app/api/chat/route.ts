@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { messages, chatId, model: requestedModel, systemPrompt, image, projectId } = await req.json();
+  const { messages, chatId, model: requestedModel, systemPrompt, image, projectId, pdfUri, pdfMimeType, fileContext } = await req.json();
 
   if (!messages || messages.length === 0) {
     return NextResponse.json({ error: "No messages provided" }, { status: 400 });
@@ -90,8 +90,23 @@ export async function POST(req: NextRequest) {
   }));
 
   const lastMessage = messages[messages.length - 1];
-  const parts: any[] = [{ text: lastMessage.content || " " }];
+  const parts: any[] = [];
+
+  // Inject text file context (CSV, TXT, MD) as a leading text part
+  if (fileContext) {
+    parts.push({ text: `The user has uploaded a file with the following content:\n\n---\n${fileContext}\n---\n\n` });
+  }
+
+  // Add the main user message text
+  parts.push({ text: lastMessage.content || " " });
+
+  // Inject image if provided
   if (image) parts.unshift({ inlineData: { mimeType: "image/jpeg", data: image } });
+
+  // Inject PDF via Gemini File API URI
+  if (pdfUri) {
+    parts.unshift({ fileData: { mimeType: pdfMimeType || "application/pdf", fileUri: pdfUri } });
+  }
 
   try {
     const { result, modelName: usedModel } = await tryStreamWithFallback(

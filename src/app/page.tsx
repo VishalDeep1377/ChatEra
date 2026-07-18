@@ -89,7 +89,7 @@ export default function Home() {
   }, [session, fetchChats, fetchProjects]);
 
   // ---- Send Message ----
-  const handleSendMessage = async (content: string, image?: string, model?: string) => {
+  const handleSendMessage = async (content: string, image?: string, model?: string, pdfUri?: string, pdfMimeType?: string, fileContext?: string) => {
     const userMessage: Message = { role: 'user', content, ...(image ? { image } : {}) };
     const updatedMessages = [...messages, userMessage];
     setMessages(updatedMessages);
@@ -111,6 +111,9 @@ export default function Home() {
           systemPrompt: systemPrompt || undefined,
           image,
           projectId: activeProjectId,
+          pdfUri,
+          pdfMimeType,
+          fileContext,
         }),
       });
 
