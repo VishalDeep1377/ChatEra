@@ -5,7 +5,7 @@ import styles from './Sidebar.module.css';
 import {
   Plus, Search, Pencil, Trash2, Check, X, LogOut, ChevronUp, ChevronDown,
   ChevronRight, FolderOpen, FolderPlus, MessageSquare, MoreHorizontal,
-  Settings, User, FolderX, Plug, PanelLeftClose, PanelLeftOpen
+  Settings, User, FolderX, Plug, PanelLeftClose, PanelLeftOpen, Globe
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
@@ -76,6 +76,23 @@ function groupByDate(chats: Chat[]): Record<string, Chat[]> {
 const PROJECT_COLORS = [
   '#10a37f', '#3b82f6', '#8b5cf6', '#ec4899',
   '#f59e0b', '#ef4444', '#06b6d4', '#84cc16',
+];
+
+const LANGUAGES = [
+  { code: 'en-US', label: 'English', region: 'United States', flag: '🇺🇸' },
+  { code: 'hi-IN', label: 'हिन्दी', region: 'भारत', flag: '🇮🇳' },
+  { code: 'fr-FR', label: 'Français', region: 'France', flag: '🇫🇷' },
+  { code: 'de-DE', label: 'Deutsch', region: 'Deutschland', flag: '🇩🇪' },
+  { code: 'es-ES', label: 'Español', region: 'España', flag: '🇪🇸' },
+  { code: 'es-419', label: 'Español', region: 'Latinoamérica', flag: '🌎' },
+  { code: 'pt-BR', label: 'Português', region: 'Brasil', flag: '🇧🇷' },
+  { code: 'it-IT', label: 'Italiano', region: 'Italia', flag: '🇮🇹' },
+  { code: 'ja-JP', label: '日本語', region: '日本', flag: '🇯🇵' },
+  { code: 'ko-KR', label: '한국어', region: '대한민국', flag: '🇰🇷' },
+  { code: 'zh-CN', label: '中文', region: '简体', flag: '🇨🇳' },
+  { code: 'ar-SA', label: 'العربية', region: 'عربي', flag: '🇸🇦' },
+  { code: 'ru-RU', label: 'Русский', region: 'Россия', flag: '🇷🇺' },
+  { code: 'id-ID', label: 'Indonesia', region: 'Indonesia', flag: '🇮🇩' },
 ];
 
 /* ---- Chat Item ---- */
@@ -191,6 +208,11 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [searchResults, setSearchResults] = useState<Chat[] | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [selectedLang, setSelectedLang] = useState(() => {
+    if (typeof window !== 'undefined') return localStorage.getItem('chatEraLang') || 'en-US';
+    return 'en-US';
+  });
   const [projectsCollapsed, setProjectsCollapsed] = useState(false);
   const [creatingProject, setCreatingProject] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
@@ -199,13 +221,33 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [editingProjectName, setEditingProjectName] = useState('');
   const userMenuRef = useRef<HTMLDivElement>(null);
 
+  const handleSetLanguage = (code: string) => {
+    setSelectedLang(code);
+    localStorage.setItem('chatEraLang', code);
+    document.documentElement.lang = code;
+    setLangMenuOpen(false);
+    setUserMenuOpen(false);
+  };
+
+  const handleToggleUserMenu = (open: boolean) => {
+    setUserMenuOpen(open);
+    if (!open) setLangMenuOpen(false);
+  };
+
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) setUserMenuOpen(false);
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+        setLangMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = selectedLang;
+  }, [selectedLang]);
 
   // Debounced server-side search
   useEffect(() => {
@@ -524,12 +566,46 @@ const Sidebar: React.FC<SidebarProps> = ({
                 </div>
               </div>
               <div className={styles.userMenuDivider} />
-              <button className={styles.userMenuItem} onClick={() => { setUserMenuOpen(false); onOpenSettings(); }}>
+              <button className={styles.userMenuItem} onClick={() => { handleToggleUserMenu(false); onOpenSettings(); }}>
                 <Settings size={14} /> Settings
               </button>
-              <button className={styles.userMenuItem} onClick={() => { setUserMenuOpen(false); onOpenSettings(); }}>
+              <button className={styles.userMenuItem} onClick={() => { handleToggleUserMenu(false); onOpenSettings(); }}>
                 <User size={14} /> My Profile
               </button>
+
+              {/* Language selector */}
+              <button
+                className={`${styles.userMenuItem} ${styles.userMenuItemLang}`}
+                onClick={() => setLangMenuOpen(p => !p)}
+              >
+                <Globe size={14} />
+                <span style={{ flex: 1 }}>Language</span>
+                <span className={styles.langBadge}>
+                  {LANGUAGES.find(l => l.code === selectedLang)?.flag || '🌐'}
+                </span>
+                <ChevronRight size={12} style={{ transition: 'transform 0.2s', transform: langMenuOpen ? 'rotate(90deg)' : 'none', flexShrink: 0 }} />
+              </button>
+
+              {/* Language flyout */}
+              {langMenuOpen && (
+                <div className={styles.langFlyout}>
+                  {LANGUAGES.map(lang => (
+                    <button
+                      key={lang.code}
+                      className={`${styles.langItem} ${selectedLang === lang.code ? styles.langItemActive : ''}`}
+                      onClick={() => handleSetLanguage(lang.code)}
+                    >
+                      <span className={styles.langFlag}>{lang.flag}</span>
+                      <span className={styles.langText}>
+                        <span className={styles.langLabel}>{lang.label}</span>
+                        <span className={styles.langRegion}>{lang.region}</span>
+                      </span>
+                      {selectedLang === lang.code && <Check size={12} className={styles.langCheck} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className={styles.userMenuDivider} />
               <button className={`${styles.userMenuItem} ${styles.userMenuItemDanger}`} onClick={() => signOut({ callbackUrl: '/login' })}>
                 <LogOut size={14} /> Sign out
@@ -539,7 +615,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
           <button
             className={`${styles.userProfile} ${userMenuOpen ? styles.userProfileActive : ''}`}
-            onClick={() => setUserMenuOpen(p => !p)}
+            onClick={() => handleToggleUserMenu(!userMenuOpen)}
           >
             <div className={styles.userAvatar}>
               {user?.image

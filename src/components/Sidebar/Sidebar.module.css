@@ -945,3 +945,92 @@
     padding-right: 48px;
   }
 }
+
+/* ============================================
+   LANGUAGE SELECTOR
+   ============================================ */
+
+.userMenuItemLang {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.langBadge {
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Inline expandable flyout */
+.langFlyout {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin: 2px 8px 4px;
+  overflow: hidden;
+  max-height: 280px;
+  overflow-y: auto;
+  animation: langSlideIn 0.15s ease-out;
+}
+
+@keyframes langSlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar for lang list */
+.langFlyout::-webkit-scrollbar { width: 4px; }
+.langFlyout::-webkit-scrollbar-track { background: transparent; }
+.langFlyout::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.langItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  text-align: left;
+  transition: background var(--transition-fast);
+}
+.langItem:hover { background: var(--bg-hover); }
+
+.langItemActive {
+  background: var(--accent-subtle) !important;
+}
+
+.langFlag {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 22px;
+  text-align: center;
+}
+
+.langText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+}
+
+.langLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.langRegion {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.langCheck {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
