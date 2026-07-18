@@ -275,7 +275,7 @@ export default function Home() {
   return (
     <>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      <main style={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+      <main style={{ display: 'flex', width: '100vw', height: '100dvh', overflow: 'hidden' }}>
         <Sidebar
           chats={chats}
           projects={projects}

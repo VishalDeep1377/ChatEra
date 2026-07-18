@@ -6,6 +6,7 @@
 .sidebar {
   width: var(--sidebar-width);
   height: 100vh;
+  height: 100dvh;
   background: var(--sidebar-bg);
   display: flex;
   flex-direction: column;
@@ -922,6 +923,7 @@
     top: 0;
     left: 0;
     bottom: 0;
+    height: 100dvh;
     width: 280px; 
     transform: translateX(0);
     opacity: 1;
@@ -932,6 +934,7 @@
     transform: translateX(-100%);
     width: 280px; 
     opacity: 1; 
+    height: 100dvh;
   }
 
   .mobileCloseBtn {
